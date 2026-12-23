@@ -1,6 +1,11 @@
-name = "vocab-recall-trainer"
-compatibility_date = "2026-12-01"
-pages_build_output_dir = "./public"
+name = "vocab-trainer-pages" # Must match your Cloudflare Worker project name
+main = "src/worker.js"
+compatibility_date = "2026-12-23"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
 
 [[kv_namespaces]]
 binding = "VOCAB_GYM_KV"
