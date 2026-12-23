@@ -995,8 +995,8 @@
   <script>
 (function () {
   const STORAGE_KEY = "vocab_recall_trainer_v4";
-  const META_KEY = "vocab_recall_trainer_v4_kv_meta";
-  const TOKEN_KEY = "vocab_recall_trainer_sync_token";
+  const META_KEY = "vocab_recall_trainer_v4_vocab_gym_kv_meta";
+  const TOKEN_KEY = "vocab_recall_trainer_vocab_gym_sync_token";
   const urlParams = new URLSearchParams(window.location.search);
   const PROFILE = urlParams.get("profile") || "default";
   const ENDPOINT = `/api/state?profile=${encodeURIComponent(PROFILE)}`;
@@ -1046,7 +1046,7 @@
   function mountBadge() {
     statusBadge = document.createElement("button");
     statusBadge.type = "button";
-    statusBadge.title = "Click to force sync or configure optional SYNC_TOKEN";
+    statusBadge.title = "VOCAB_GYM_KV: Click to force sync or configure optional SYNC_TOKEN";
     Object.assign(statusBadge.style, {
       position: "fixed",
       right: "14px",
@@ -1063,11 +1063,11 @@
       cursor: "pointer",
       boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
     });
-    statusBadge.textContent = "KV: Connecting...";
+    statusBadge.textContent = "VOCAB_GYM_KV: Connecting...";
     statusBadge.addEventListener("click", async () => {
       const currentToken = localStorage.getItem(TOKEN_KEY) || "";
       const next = window.prompt(
-        `Profile: "${PROFILE}"\nLeave as-is and click OK to force sync, or enter your SYNC_TOKEN (if configured on Cloudflare):`,
+        `Namespace: VOCAB_GYM_KV | Profile: "${PROFILE}"\nLeave as-is and click OK to force sync, or enter your SYNC_TOKEN (if configured on Cloudflare):`,
         currentToken
       );
       if (next === null) return;
@@ -1083,7 +1083,7 @@
 
   async function pushToKV(rawJson, useKeepalive = false) {
     if (!rawJson) return;
-    updateBadge("KV: Saving...", "#38bdf8");
+    updateBadge("VOCAB_GYM_KV: Saving...", "#38bdf8");
     try {
       const parsedState = JSON.parse(rawJson);
       const body = JSON.stringify({ state: parsedState });
@@ -1095,7 +1095,7 @@
       });
 
       if (res.status === 401) {
-        updateBadge("KV: Auth Required (Click)", "#f59e0b");
+        updateBadge("VOCAB_GYM_KV: Auth Required (Click)", "#f59e0b");
         return;
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1103,16 +1103,16 @@
       const data = await res.json();
       setMeta(data.updatedAt || Date.now(), rawJson);
       pendingRaw = null;
-      updateBadge("KV: Synced", "#22c55e");
+      updateBadge("VOCAB_GYM_KV: Synced", "#22c55e");
     } catch (err) {
-      console.warn("[KV Sync] Push failed:", err);
-      updateBadge("KV: Offline (Local Saved)", "#f87171");
+      console.warn("[VOCAB_GYM_KV Sync] Push failed:", err);
+      updateBadge("VOCAB_GYM_KV: Offline (Local Saved)", "#f87171");
     }
   }
 
   function schedulePush(rawJson) {
     pendingRaw = rawJson;
-    updateBadge("KV: Pending...", "#38bdf8");
+    updateBadge("VOCAB_GYM_KV: Pending...", "#38bdf8");
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => pushToKV(pendingRaw, false), 600);
   }
@@ -1124,19 +1124,18 @@
 
     if (this === localStorage && key === STORAGE_KEY && !isHydrating) {
       if (value === prevValue) return;
-      // Ignore automatic default-deck initialization on a fresh browser until KV check completes
       if (!initialSyncComplete && !hadPreBootState) return;
       schedulePush(String(value));
     }
   };
 
   async function pullFromKV() {
-    updateBadge("KV: Syncing...", "#38bdf8");
+    updateBadge("VOCAB_GYM_KV: Syncing...", "#38bdf8");
     try {
       const res = await fetch(ENDPOINT, { method: "GET", headers: getHeaders() });
       if (res.status === 401) {
         initialSyncComplete = true;
-        updateBadge("KV: Auth Required (Click)", "#f59e0b");
+        updateBadge("VOCAB_GYM_KV: Auth Required (Click)", "#f59e0b");
         return;
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1145,13 +1144,13 @@
       const localRaw = localStorage.getItem(STORAGE_KEY);
       const localMeta = getMeta();
 
-      // Case 1: KV volume is empty, push existing local progress up immediately
+      // Case 1: VOCAB_GYM_KV is empty, push existing local progress up immediately
       if (!data.state) {
         initialSyncComplete = true;
         if (localRaw) {
           await pushToKV(localRaw, false);
         } else {
-          updateBadge("KV: Ready", "#22c55e");
+          updateBadge("VOCAB_GYM_KV: Ready", "#22c55e");
         }
         return;
       }
@@ -1160,7 +1159,7 @@
       const remoteUpdated = data.updatedAt || 0;
       const localUpdated = localMeta.updatedAt || 0;
 
-      // Case 2: Remote KV has newer data (or this browser had no prior synced state)
+      // Case 2: Remote VOCAB_GYM_KV has newer data (or this browser had no prior synced state)
       if (remoteRaw !== localRaw && (!hadPreBootState || remoteUpdated > localUpdated)) {
         isHydrating = true;
         nativeSetItem.call(localStorage, STORAGE_KEY, remoteRaw);
@@ -1171,18 +1170,18 @@
         return;
       }
 
-      // Case 3: Local has unpushed edits newer than KV
+      // Case 3: Local has unpushed edits newer than VOCAB_GYM_KV
       initialSyncComplete = true;
       if (localRaw && remoteRaw !== localRaw && localUpdated > remoteUpdated) {
         await pushToKV(localRaw, false);
       } else {
         setMeta(Math.max(remoteUpdated, localUpdated), localRaw || remoteRaw);
-        updateBadge("KV: Synced", "#22c55e");
+        updateBadge("VOCAB_GYM_KV: Synced", "#22c55e");
       }
     } catch (err) {
       initialSyncComplete = true;
-      console.warn("[KV Sync] Pull failed:", err);
-      updateBadge("KV: Offline (Local Mode)", "#f87171");
+      console.warn("[VOCAB_GYM_KV Sync] Pull failed:", err);
+      updateBadge("VOCAB_GYM_KV: Offline (Local Mode)", "#f87171");
     }
   }
 
