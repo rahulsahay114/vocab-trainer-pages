@@ -1,0 +1,3034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vocab Category Recall Trainer</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-subtle: #94a3b8;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+
+    .brand-text {
+      min-width: 0;
+      position: relative;
+      flex: 1;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck-switcher-btn {
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      max-width: 100%;
+      transition: background 0.15s ease;
+    }
+
+    .deck-switcher-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .deck-switcher-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 220px;
+    }
+
+    .deck-popover {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 8px);
+      width: 300px;
+      max-width: calc(100vw - 32px);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      z-index: 60;
+      overflow: hidden;
+    }
+
+    .popover-header {
+      padding: 10px 14px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .popover-list {
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .popover-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--surface-soft);
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.12s;
+    }
+
+    .popover-item:hover {
+      background: var(--bg);
+    }
+
+    .popover-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .popover-footer {
+      padding: 8px 14px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 2px 4px;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-rose {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1px solid var(--rose-border);
+    }
+
+    .badge-indigo {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .badge-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .badge-emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .badge-slate {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    /* Main Container */
+    .main-wrap {
+      max-width: 1020px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-pad {
+      padding: 22px;
+    }
+
+    /* Controls Bar */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.15s;
+    }
+
+    .seg-btn:hover {
+      color: var(--text);
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .select-input, .text-input, .textarea-input {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 9px 13px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .select-input:focus, .text-input:focus, .textarea-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    .btn-amber:hover {
+      background: #fef3c7;
+    }
+
+    .btn-rose {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: var(--rose-border);
+    }
+
+    .btn-rose:hover {
+      background: #ffe4e6;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Category Drawer */
+    .drawer-header {
+      padding: 13px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .drawer-header:hover {
+      background: var(--bg);
+    }
+
+    .drawer-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .drawer-chevron {
+      transition: transform 0.2s ease;
+      color: var(--text-muted);
+    }
+
+    .drawer-chevron.open {
+      transform: rotate(180deg);
+    }
+
+    .drawer-body {
+      border-top: 1px solid var(--border);
+      padding: 16px 18px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 8px;
+    }
+
+    .cat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+    }
+
+    .cat-item.selected {
+      border-color: var(--primary-border);
+      background: #fafaff;
+    }
+
+    .cat-item-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .cat-item-name {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Drill Card */
+    .drill-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .prompt-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .prompt-title {
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      word-break: break-word;
+    }
+
+    .prompt-subtitle {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .timer-pill {
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .timer-pill.urgent {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+      color: var(--rose);
+    }
+
+    /* Multiple Choice Grid (Word -> Category) */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .choice-btn {
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .choice-btn.correct {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .choice-btn.wrong {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+
+    .feedback-banner {
+      margin-top: 14px;
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .feedback-banner.ok {
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .feedback-banner.err {
+      background: var(--rose-soft);
+      border: 1px solid var(--rose-border);
+      color: var(--rose);
+    }
+
+    /* Recall Progress */
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Rapid Input Bar */
+    .recall-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .recall-input-wrap {
+      position: relative;
+      flex: 1 1 260px;
+    }
+
+    .recall-input {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 16px;
+      font-weight: 500;
+      border: 2px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      outline: none;
+    }
+
+    .recall-input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .match-toast-pill {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+      pointer-events: none;
+    }
+
+    /* Hint Tray */
+    .hint-tray {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .hint-tray-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--amber);
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .hint-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .hint-chip.antonym {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: var(--rose-border);
+    }
+
+    .x-tag {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: #d97706;
+      color: #fff;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    /* Word Chips Box */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .chips-box {
+      min-height: 48px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chips-box.missed-box {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+    }
+
+    .word-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .word-chip.recalled {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .word-chip.missed {
+      background: var(--surface);
+      color: var(--rose);
+      border: 1px solid var(--rose-border);
+    }
+
+    .post-round-bar {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .shortcuts-bar {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--surface-soft);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-subtle);
+    }
+
+    kbd {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Word Tracker */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      padding: 12px 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    td {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--surface-soft);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* JSON Lists Manager */
+    .decks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+
+    .deck-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .deck-card.active {
+      border-color: var(--primary);
+      background: #fafaff;
+    }
+
+    .deck-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .deck-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--surface-soft);
+    }
+
+    .textarea-input {
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      resize: vertical;
+      min-height: 170px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      animation: fadeUp 0.18s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: shake 0.22s ease-in-out;
+    }
+
+    @media (max-width: 640px) {
+      .card-pad { padding: 16px; }
+      .nav-tabs { width: 100%; justify-content: space-between; }
+      .nav-tab { flex: 1; justify-content: center; padding: 8px 6px; font-size: 12px; }
+    }
+  </style>
+  
+  <script>
+(function () {
+  const STORAGE_KEY = "vocab_recall_trainer_v4";
+  const META_KEY = "vocab_recall_trainer_v4_vocab_gym_kv_meta";
+  const TOKEN_KEY = "vocab_recall_trainer_vocab_gym_sync_token";
+  const urlParams = new URLSearchParams(window.location.search);
+  const PROFILE = urlParams.get("profile") || "default";
+  const ENDPOINT = `/api/state?profile=${encodeURIComponent(PROFILE)}`;
+
+  const nativeSetItem = Storage.prototype.setItem;
+  const nativeRemoveItem = Storage.prototype.removeItem;
+
+  const preBootRaw = localStorage.getItem(STORAGE_KEY);
+  const hadPreBootState = preBootRaw !== null;
+
+  let isHydrating = false;
+  let initialSyncComplete = false;
+  let saveTimer = null;
+  let pendingRaw = null;
+  let statusBadge = null;
+
+  function getMeta() {
+    try {
+      return JSON.parse(localStorage.getItem(META_KEY) || "{}") || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function setMeta(updatedAt, rawSnapshot) {
+    nativeSetItem.call(
+      localStorage,
+      META_KEY,
+      JSON.stringify({ updatedAt, length: rawSnapshot ? rawSnapshot.length : 0 })
+    );
+  }
+
+  function getHeaders() {
+    const headers = { "Content-Type": "application/json" };
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    return headers;
+  }
+
+  function updateBadge(text, color) {
+    if (!statusBadge) return;
+    statusBadge.textContent = text;
+    statusBadge.style.borderColor = color;
+    statusBadge.style.color = color;
+  }
+
+  function mountBadge() {
+    statusBadge = document.createElement("button");
+    statusBadge.type = "button";
+    statusBadge.title = "VOCAB_GYM_KV: Click to force sync or configure optional SYNC_TOKEN";
+    Object.assign(statusBadge.style, {
+      position: "fixed",
+      right: "14px",
+      bottom: "14px",
+      zIndex: "9999",
+      padding: "6px 11px",
+      borderRadius: "999px",
+      fontSize: "12px",
+      fontFamily: "system-ui, -apple-system, sans-serif",
+      fontWeight: "600",
+      background: "rgba(15, 23, 42, 0.9)",
+      color: "#94a3b8",
+      border: "1px solid #475569",
+      cursor: "pointer",
+      boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
+    });
+    statusBadge.textContent = "VOCAB_GYM_KV: Connecting...";
+    statusBadge.addEventListener("click", async () => {
+      const currentToken = localStorage.getItem(TOKEN_KEY) || "";
+      const next = window.prompt(
+        `Namespace: VOCAB_GYM_KV | Profile: "${PROFILE}"\nLeave as-is and click OK to force sync, or enter your SYNC_TOKEN (if configured on Cloudflare):`,
+        currentToken
+      );
+      if (next === null) return;
+      if (next.trim()) {
+        nativeSetItem.call(localStorage, TOKEN_KEY, next.trim());
+      } else {
+        nativeRemoveItem.call(localStorage, TOKEN_KEY);
+      }
+      await pullFromKV();
+    });
+    document.body.appendChild(statusBadge);
+  }
+
+  async function pushToKV(rawJson, useKeepalive = false) {
+    if (!rawJson) return;
+    updateBadge("VOCAB_GYM_KV: Saving...", "#38bdf8");
+    try {
+      const parsedState = JSON.parse(rawJson);
+      const body = JSON.stringify({ state: parsedState });
+      const res = await fetch(ENDPOINT, {
+        method: "PUT",
+        headers: getHeaders(),
+        body,
+        keepalive: useKeepalive && body.length < 60000,
+      });
+
+      if (res.status === 401) {
+        updateBadge("VOCAB_GYM_KV: Auth Required (Click)", "#f59e0b");
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const data = await res.json();
+      setMeta(data.updatedAt || Date.now(), rawJson);
+      pendingRaw = null;
+      updateBadge("VOCAB_GYM_KV: Synced", "#22c55e");
+    } catch (err) {
+      console.warn("[VOCAB_GYM_KV Sync] Push failed:", err);
+      updateBadge("VOCAB_GYM_KV: Offline (Local Saved)", "#f87171");
+    }
+  }
+
+  function schedulePush(rawJson) {
+    pendingRaw = rawJson;
+    updateBadge("VOCAB_GYM_KV: Pending...", "#38bdf8");
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => pushToKV(pendingRaw, false), 600);
+  }
+
+  // Intercept app writes to vocab_recall_trainer_v4
+  Storage.prototype.setItem = function (key, value) {
+    const prevValue = this === localStorage ? localStorage.getItem(key) : null;
+    nativeSetItem.call(this, key, value);
+
+    if (this === localStorage && key === STORAGE_KEY && !isHydrating) {
+      if (value === prevValue) return;
+      if (!initialSyncComplete && !hadPreBootState) return;
+      schedulePush(String(value));
+    }
+  };
+
+  async function pullFromKV() {
+    updateBadge("VOCAB_GYM_KV: Syncing...", "#38bdf8");
+    try {
+      const res = await fetch(ENDPOINT, { method: "GET", headers: getHeaders() });
+      if (res.status === 401) {
+        initialSyncComplete = true;
+        updateBadge("VOCAB_GYM_KV: Auth Required (Click)", "#f59e0b");
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const data = await res.json();
+      const localRaw = localStorage.getItem(STORAGE_KEY);
+      const localMeta = getMeta();
+
+      // Case 1: VOCAB_GYM_KV is empty, push existing local progress up immediately
+      if (!data.state) {
+        initialSyncComplete = true;
+        if (localRaw) {
+          await pushToKV(localRaw, false);
+        } else {
+          updateBadge("VOCAB_GYM_KV: Ready", "#22c55e");
+        }
+        return;
+      }
+
+      const remoteRaw = JSON.stringify(data.state);
+      const remoteUpdated = data.updatedAt || 0;
+      const localUpdated = localMeta.updatedAt || 0;
+
+      // Case 2: Remote VOCAB_GYM_KV has newer data (or this browser had no prior synced state)
+      if (remoteRaw !== localRaw && (!hadPreBootState || remoteUpdated > localUpdated)) {
+        isHydrating = true;
+        nativeSetItem.call(localStorage, STORAGE_KEY, remoteRaw);
+        setMeta(remoteUpdated, remoteRaw);
+        isHydrating = false;
+        initialSyncComplete = true;
+        window.location.reload();
+        return;
+      }
+
+      // Case 3: Local has unpushed edits newer than VOCAB_GYM_KV
+      initialSyncComplete = true;
+      if (localRaw && remoteRaw !== localRaw && localUpdated > remoteUpdated) {
+        await pushToKV(localRaw, false);
+      } else {
+        setMeta(Math.max(remoteUpdated, localUpdated), localRaw || remoteRaw);
+        updateBadge("VOCAB_GYM_KV: Synced", "#22c55e");
+      }
+    } catch (err) {
+      initialSyncComplete = true;
+      console.warn("[VOCAB_GYM_KV Sync] Pull failed:", err);
+      updateBadge("VOCAB_GYM_KV: Offline (Local Mode)", "#f87171");
+    }
+  }
+
+  // Flush any debounced save when switching tabs or closing the window
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && pendingRaw) {
+      clearTimeout(saveTimer);
+      pushToKV(pendingRaw, true);
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    mountBadge();
+    pullFromKV();
+  });
+})();
+</script>
+  
+</head>
+<body>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-area">
+        <div class="brand-logo" aria-hidden="true">V</div>
+        <div class="brand-text">
+          <div class="brand-title">Vocab Category Recall Trainer</div>
+          <button id="btn-deck-popover" type="button" class="deck-switcher-btn" aria-expanded="false">
+            <span id="deck-switcher-label" class="deck-switcher-label">GRE Core Vocab (15 Categories)</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+
+          <!-- Multi-Select Deck Popover -->
+          <div id="deck-popover" class="deck-popover hidden">
+            <div class="popover-header">
+              <span>Active Study Lists</span>
+              <button id="btn-popover-all" type="button" class="link-btn">Select All</button>
+            </div>
+            <div id="popover-list" class="popover-list"></div>
+            <div class="popover-footer">
+              <span>Combine 1+ lists</span>
+              <button id="btn-popover-manage" type="button" class="link-btn">Manage Lists →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button type="button" class="nav-tab active" data-tab="practice">Practice</button>
+        <button type="button" class="nav-tab" data-tab="tracker">
+          <span>Word Tracker</span>
+          <span id="nav-missed-count" class="badge-pill badge-rose hidden">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="lists">JSON Lists</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-wrap">
+
+    <!-- ==================== TAB 1: PRACTICE ==================== -->
+    <section id="tab-practice" style="display:flex; flex-direction:column; gap:16px;">
+      <!-- Mode & Timer Bar -->
+      <div class="controls-row">
+        <div class="segmented" role="group" aria-label="Practice mode">
+          <button type="button" class="seg-btn active" data-mode="mix">Instructor Mix</button>
+          <button type="button" class="seg-btn" data-mode="wordOnly">Word → Category Only</button>
+          <button type="button" class="seg-btn" data-mode="category">Category → Recall All</button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label for="timer-select" style="font-size:12px; font-weight:600; color:var(--text-muted);">Timer:</label>
+          <select id="timer-select" class="select-input" style="padding:7px 11px; font-size:13px;">
+            <option value="0">Off</option>
+            <option value="30">30s</option>
+            <option value="60">60s</option>
+            <option value="90">90s</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Collapsible Category Selector Drawer -->
+      <div class="card" style="overflow:hidden;">
+        <div id="btn-toggle-drawer" class="drawer-header">
+          <div class="drawer-title-group">
+            <svg id="drawer-chevron" class="drawer-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <span>Select Categories to Test</span>
+            <span id="selected-cats-pill" class="badge-pill badge-indigo">15 of 15 selected</span>
+          </div>
+          <span style="font-size:12px; color:var(--text-muted);">Click to filter or solo</span>
+        </div>
+
+        <div id="drawer-body" class="drawer-body hidden">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <button id="btn-cats-all" type="button" class="btn btn-secondary btn-sm">Select All</button>
+            <button id="btn-cats-clear" type="button" class="btn btn-secondary btn-sm">Clear</button>
+            <button id="btn-cats-weak" type="button" class="btn btn-rose btn-sm">Weakest / Missed Only</button>
+            <span style="font-size:11px; color:var(--text-muted); margin-left:auto;">Click <strong>Solo</strong> on any category to drill it alone.</span>
+          </div>
+          <div id="cat-selector-grid" class="cat-grid"></div>
+        </div>
+      </div>
+
+      <!-- Main Drill Card -->
+      <div class="card card-pad">
+        <!-- Empty Selection Fallback -->
+        <div id="drill-empty" class="hidden" style="text-align:center; padding:32px 12px;">
+          <div style="font-size:16px; font-weight:700; margin-bottom:6px;">No categories selected</div>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Select at least one category in the drawer above to start practicing.</p>
+          <button id="btn-empty-select-all" type="button" class="btn btn-primary">Select All Categories</button>
+        </div>
+
+        <!-- Active Drill Area -->
+        <div id="drill-active">
+          <div class="drill-top">
+            <div>
+              <div class="prompt-badges">
+                <span id="prompt-type-badge" class="badge-pill badge-indigo">WORD PROMPT</span>
+                <span id="prompt-deck-badge" class="badge-pill badge-slate hidden"></span>
+                <span id="prompt-antonym-badge" class="badge-pill badge-amber hidden">X ANTONYM</span>
+              </div>
+              <h1 id="prompt-title" class="prompt-title"></h1>
+              <p id="prompt-subtitle" class="prompt-subtitle"></p>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div id="timer-display" class="timer-pill hidden">00:60</div>
+              <button id="btn-skip" type="button" class="btn btn-secondary btn-sm">Skip →</button>
+            </div>
+          </div>
+
+          <!-- STEP 1: Word -> Category Multiple Choice -->
+          <div id="step-identify" class="hidden">
+            <div id="choice-grid" class="choice-grid"></div>
+            <div id="identify-feedback" class="feedback-banner hidden"></div>
+          </div>
+
+          <!-- STEP 2: Rapid Recall -->
+          <div id="step-recall" class="hidden">
+            <div class="progress-header">
+              <span id="recall-count-label">0 / 0 recalled</span>
+              <span id="recall-pct-label" style="color:var(--primary);">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="recall-progress-fill" class="progress-fill" style="width:0%;"></div>
+            </div>
+
+            <!-- Input + Actions -->
+            <div id="recall-controls" class="recall-input-row">
+              <div class="recall-input-wrap">
+                <input id="recall-input" type="text" class="recall-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a word and press Enter..." />
+                <span id="match-toast-pill" class="match-toast-pill hidden"></span>
+              </div>
+              <button id="btn-hint" type="button" class="btn btn-amber">Hint (Show Initials)</button>
+              <button id="btn-finish-round" type="button" class="btn btn-primary">Finish / Reveal Remaining</button>
+            </div>
+
+            <!-- Initials Hint Tray -->
+            <div id="hint-tray" class="hint-tray hidden">
+              <div class="hint-tray-head">
+                <span id="hint-tray-title">Remaining word initials:</span>
+                <button id="btn-hide-hints" type="button" class="link-btn" style="color:var(--amber);">Hide</button>
+              </div>
+              <div id="hint-chips" class="chips-wrap"></div>
+            </div>
+
+            <!-- Recalled Chips -->
+            <div style="margin-bottom:14px;">
+              <div class="section-label">Recalled Words</div>
+              <div id="recalled-chips" class="chips-box"></div>
+            </div>
+
+            <!-- Missed Chips -->
+            <div id="missed-section" class="hidden">
+              <div class="section-label" style="color:var(--rose);">Missed Words (Logged to Word Tracker)</div>
+              <div id="missed-chips" class="chips-box missed-box"></div>
+            </div>
+
+            <!-- Post-Round Bar -->
+            <div id="post-round-bar" class="post-round-bar hidden">
+              <div id="round-summary" style="font-size:14px; font-weight:700;"></div>
+              <button id="btn-next-round" type="button" class="btn btn-primary">Next Round →</button>
+            </div>
+          </div>
+
+          <div class="shortcuts-bar">
+            <div><kbd>Enter</kbd> Submit / Next &nbsp;·&nbsp; <kbd>Alt+H</kbd> Cycle Initials Hint</div>
+            <div>Accent-insensitive · Slash variants · X-antonyms · 1-letter typo tolerance</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: WORD TRACKER ==================== -->
+    <section id="tab-tracker" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Words</div>
+          <div id="stat-total" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" style="color:var(--emerald);">Recalled</div>
+          <div id="stat-recalled" class="stat-value" style="color:var(--emerald);">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" style="color:var(--rose);">Missed</div>
+          <div id="stat-missed" class="stat-value" style="color:var(--rose);">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Unseen</div>
+          <div id="stat-unseen" class="stat-value" style="color:var(--text-muted);">0</div>
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <div class="controls-row">
+          <button id="btn-drill-missed" type="button" class="btn btn-primary">Drill Categories with Missed Words →</button>
+
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button id="btn-reset-stats" type="button" class="btn btn-rose btn-sm">Reset Progress</button>
+            <div id="reset-confirm-box" class="hidden" style="display:flex; align-items:center; gap:6px; font-size:12px;">
+              <span style="font-weight:700; color:var(--rose);">Reset active lists?</span>
+              <button id="btn-reset-yes" type="button" class="btn btn-rose btn-sm">Yes, Reset</button>
+              <button id="btn-reset-no" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-grid">
+          <input id="tracker-search" type="text" class="text-input" placeholder="Search words or categories..." />
+          <select id="tracker-status" class="select-input">
+            <option value="all">Status: All</option>
+            <option value="missed">Status: Missed</option>
+            <option value="recalled">Status: Recalled</option>
+            <option value="unseen">Status: Unseen</option>
+          </select>
+          <select id="tracker-category" class="select-input">
+            <option value="all">All Categories</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card" style="overflow:hidden;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Word</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Tally (✓ / ✗)</th>
+                <th style="text-align:right;">Toggle Status</th>
+              </tr>
+            </thead>
+            <tbody id="tracker-tbody"></tbody>
+          </table>
+        </div>
+        <div id="tracker-empty" class="hidden" style="padding:28px; text-align:center; font-size:13px; color:var(--text-muted);">
+          No words match your current filter.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: JSON LISTS ==================== -->
+    <section id="tab-lists" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card card-pad">
+        <div class="controls-row" style="margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:17px; font-weight:800;">Saved JSON Word Lists</h2>
+            <p style="font-size:12px; color:var(--text-muted);">Check multiple lists to combine them into one study pool. Rename or remove any list inline.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button id="btn-download-active" type="button" class="btn btn-secondary btn-sm">Download Active JSON</button>
+            <button id="btn-restore-default" type="button" class="btn btn-secondary btn-sm hidden">Restore Default GRE List</button>
+          </div>
+        </div>
+
+        <div id="decks-grid" class="decks-grid"></div>
+      </div>
+
+      <div class="card card-pad">
+        <div class="controls-row" style="margin-bottom:12px;">
+          <div>
+            <h2 style="font-size:17px; font-weight:800;">Add New JSON Word List</h2>
+            <p style="font-size:12px; color:var(--text-muted);">Paste JSON below or upload a <code>.json</code> file. Standard format: <code>{ "name": "My List", "categories": { "CAT": ["WORD1", "WORD2"] } }</code></p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button id="btn-copy-template" type="button" class="btn btn-secondary btn-sm">Copy Template</button>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              Upload .json File
+              <input id="input-file-json" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <label for="new-list-name" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">List Name (optional — overrides JSON name)</label>
+            <input id="new-list-name" type="text" class="text-input" style="width:100%;" placeholder="e.g., GRE High-Frequency Set 2" />
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <label for="new-list-json" style="font-size:12px; font-weight:700;">JSON Content</label>
+              <span id="json-live-badge" style="font-size:12px; font-weight:600; color:var(--text-muted);">Waiting for JSON...</span>
+            </div>
+            <textarea id="new-list-json" class="textarea-input" spellcheck="false" placeholder='{&#10;  "name": "My Custom List",&#10;  "categories": {&#10;    "SHORT LIVED": ["EPHEMERAL", "FLEETING", "X PERMANENT"],&#10;    "HARD WORKING (+)": ["ASSIDUOUS", "DILIGENT", "SEDULOUS"]&#10;  }&#10;}'></textarea>
+          </div>
+
+          <div id="json-error-msg" class="hidden" style="padding:10px 12px; border-radius:var(--radius-sm); background:var(--rose-soft); border:1px solid var(--rose-border); color:var(--rose); font-size:12px; font-weight:600;"></div>
+
+          <div style="display:flex; justify-content:flex-end;">
+            <button id="btn-add-list" type="button" class="btn btn-primary">Add &amp; Select List</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. DEFAULT PRE-LOADED DECK (15 CATEGORIES)
+      // =======================================================================
+      const STORAGE_KEY = 'vocab_recall_trainer_v4';
+      const DEFAULT_DECK_ID = 'gre-core-15';
+
+      function createDefaultDeck() {
+        return {
+          id: DEFAULT_DECK_ID,
+          name: 'GRE Core Vocab (15 Categories)',
+          categories: {
+            'SHORT LIVED': ['EPHEMERAL', 'EVANESCENT', 'FLEETING', 'TRANSIENT', 'TRANSITORY'],
+            'NEVER ENDING/NON STOP': ['CHRONIC', 'INCESSANT', 'INEXORABLE', 'INTERMINABLE', 'PERENNIAL', 'RELENTLESS'],
+            'END/STOP': ['TERMINATE', 'CULMINATE', 'CEASE', 'X ONSET'],
+            'IRREGULAR/PERIODICALLY': ['FITFULLY', 'INTERMITTENT', 'OCCASIONAL', 'SPASMODIC', 'SPORADIC'],
+            'CALM DOWN (+)': ['ALLAY', 'ALLEVIATE', 'AMELIORATE', 'APPEASE', 'ASSUAGE', 'CONCILIATE', 'EXTENUATING', 'MITIGATE', 'MOLLIFY', 'PACIFY', 'PLACATE', 'PROPITIATE', 'SOLACE', 'TEMPER'],
+            'LACKING ENERGY/LAZY (-)': ['INDOLENT', 'LACKADAISICAL', 'LACKLUSTER', 'LANGUID', 'LASSITUDE', 'LETHARGIC', 'LISTLESS', 'SLOTH', 'SLUGGISH', 'TORPOR/TORPID'],
+            'HARD WORKING (+)': ['ASSIDUOUS', 'DILIGENT', 'INDUSTRIOUS', 'PAINSTAKING', 'SEDULOUS', 'TOIL'],
+            'HAPPY/JOYOUS': ['BEAM', 'BLITHE', 'ECSTASY', 'ELATED', 'EUPHORIA', 'EXHILARATION', 'EXULTANT', 'FACETIOUS', 'FELICITY', 'GAIETY', 'JEST', 'JOCULAR', 'JOCUND', 'JOLLITY', 'JOVIAL', 'JUBILANT', 'RAPTUROUS', 'REGALE', 'UPROARIOUS'],
+            'UNIMPORTANT/TRIVIAL': ['EXPENDABLE', 'FRINGE', 'INCIDENTAL', 'INCONSEQUENTIAL', 'MARGINALIZATION', 'PERIPHERAL'],
+            'SAD/DEPRESSED': ['ANGUISH', 'BEREAVED', 'BLEAK', 'CRESTFALLEN', 'DEJECTED', 'DESOLATE', 'DESPONDENT', 'FORLORN', 'GLUM', 'LAMENT', 'LUGUBRIOUS', 'MELANCHOLY', 'PLAINTIVE', 'WOE'],
+            'ENTHUSIASTIC/EXCITED': ['ARDOR/ARDENT', 'AVID', 'DYNAMIC', 'EBULLIENT', 'EFFERVESCENT', 'EFFUSIVE', 'EXUBERANT', 'FERVENT/FERVOR', 'FRISKY', 'GUSHING', 'IMPASSIONED', 'VIVACIOUS', 'ZEALOUS/ZEST', 'X DAMPEN', 'X TEPID'],
+            'UNUSUAL/EXCEPTION': ['ABERRATION', 'ANOMALY', 'DEVIATE'],
+            'ORDINARY (-)': ['BANAL', 'CLICHÉ', 'COMMONPLACE', 'DERIVATIVE', 'HACKNEY', 'HUMDRUM', 'MUNDANE', 'PEDESTRIAN', 'PLATITUDE', 'PLEBEIAN', 'QUOTIDIAN', 'TRITE', 'UNREMARKABLE'],
+            'DIFFICULT TO UNDERSTAND (-)': ['ABSTRACT', 'ABSTRUSE', 'ARCANE', 'ESOTERIC', 'MYSTICAL', 'OBSCURE', 'OCCULT', 'RECONDITE', 'PROFOUND (+)/PROFUNDITY', 'X PERSPICUOUS'],
+            'CRUCIAL/SIGNIFICANT': ['CORE', 'FOREMOST', 'IMPERATIVE', 'INDISPENSABLE', 'MANDATORY', 'MOMENTOUS', 'PARAMOUNT', 'PIVOTAL']
+          }
+        };
+      }
+
+      const JSON_TEMPLATE = JSON.stringify({
+        name: 'My Custom Vocab List',
+        categories: {
+          'SHORT LIVED': ['EPHEMERAL', 'FLEETING', 'X PERMANENT'],
+          'HARD WORKING (+)': ['ASSIDUOUS', 'DILIGENT', 'SEDULOUS']
+        }
+      }, null, 2);
+
+      // =======================================================================
+      // 2. BULLETPROOF STORAGE & STATE
+      // =======================================================================
+      let store = {
+        decks: [createDefaultDeck()],
+        activeDeckIds: [DEFAULT_DECK_ID],
+        selectedCatKeys: [], // empty means "all active categories"
+        wordStats: {}        // key: `${deckId}::${catName}::${rawWord}` -> { recalled: n, missed: n, status: 'recalled'|'missed' }
+      };
+
+      const ui = {
+        activeTab: 'practice',
+        mode: 'mix',          // 'mix' | 'wordOnly' | 'category'
+        timerSec: 0,
+        timerId: null,
+        timeLeft: 0,
+        drawerOpen: false,
+        popoverOpen: false,
+        renamingDeckId: null,
+        deletingDeckId: null,
+
+        // Current round state
+        roundType: 'word',    // 'word' | 'category'
+        phase: 'identify',    // 'identify' | 'recall' | 'complete'
+        currentCatKey: null,
+        lastCatKey: null,
+        promptWordItem: null,
+        targetItems: [],
+        recalledSet: new Set(),
+        hintLevel: 0          // 0 = hidden, 1 = 1st letter, 2 = 2 letters
+      };
+
+      function isPlainObject(val) {
+        return val !== null && typeof val === 'object' && !Array.isArray(val);
+      }
+
+      function sanitizeDeck(d) {
+        if (!isPlainObject(d) || typeof d.id !== 'string' || !d.id.trim()) return null;
+        const name = typeof d.name === 'string' && d.name.trim() ? d.name.trim() : 'Untitled List';
+        if (!isPlainObject(d.categories)) return null;
+        const cleanCats = {};
+        let catCount = 0;
+        Object.keys(d.categories).forEach(catName => {
+          const arr = d.categories[catName];
+          if (typeof catName === 'string' && catName.trim() && Array.isArray(arr)) {
+            const words = arr
+              .filter(w => typeof w === 'string' && w.trim().length > 0)
+              .map(w => w.trim());
+            if (words.length > 0) {
+              cleanCats[catName.trim()] = Array.from(new Set(words));
+              catCount++;
+            }
+          }
+        });
+        if (catCount === 0) return null;
+        return { id: d.id.trim(), name, categories: cleanCats };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!isPlainObject(parsed)) return;
+
+          if (Array.isArray(parsed.decks)) {
+            const validDecks = parsed.decks.map(sanitizeDeck).filter(Boolean);
+            if (validDecks.length > 0) {
+              store.decks = validDecks;
+            }
+          }
+
+          const validDeckIdSet = new Set(store.decks.map(d => d.id));
+          if (Array.isArray(parsed.activeDeckIds)) {
+            const filtered = parsed.activeDeckIds.filter(id => typeof id === 'string' && validDeckIdSet.has(id));
+            store.activeDeckIds = filtered.length > 0 ? Array.from(new Set(filtered)) : [store.decks[0].id];
+          } else {
+            store.activeDeckIds = [store.decks[0].id];
+          }
+
+          if (Array.isArray(parsed.selectedCatKeys)) {
+            store.selectedCatKeys = parsed.selectedCatKeys.filter(k => typeof k === 'string');
+          }
+
+          if (isPlainObject(parsed.wordStats)) {
+            const cleanStats = {};
+            Object.keys(parsed.wordStats).forEach(k => {
+              const s = parsed.wordStats[k];
+              if (isPlainObject(s)) {
+                cleanStats[k] = {
+                  recalled: Number.isFinite(s.recalled) ? s.recalled : 0,
+                  missed: Number.isFinite(s.missed) ? s.missed : 0,
+                  status: s.status === 'recalled' || s.status === 'missed' ? s.status : 'unseen'
+                };
+              }
+            });
+            store.wordStats = cleanStats;
+          }
+        } catch (err) {
+          // Silently fall back to default state
+          store = {
+            decks: [createDefaultDeck()],
+            activeDeckIds: [DEFAULT_DECK_ID],
+            selectedCatKeys: [],
+            wordStats: {}
+          };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        } catch (err) {
+          // Ignore quota/privacy storage errors gracefully
+        }
+      }
+
+      // =======================================================================
+      // 3. DATA HELPERS & SMART WORD MATCHING
+      // =======================================================================
+      function makeCatKey(deckId, catName) {
+        return `${deckId}::${catName}`;
+      }
+
+      function makeWordKey(deckId, catName, rawWord) {
+        return `${deckId}::${catName}::${rawWord}`;
+      }
+
+      function getActiveDecks() {
+        const set = new Set(store.activeDeckIds);
+        const list = store.decks.filter(d => set.has(d.id));
+        if (list.length === 0 && store.decks.length > 0) {
+          store.activeDeckIds = [store.decks[0].id];
+          return [store.decks[0]];
+        }
+        return list;
+      }
+
+      function getActivePool() {
+        const activeDecks = getActiveDecks();
+        const pool = [];
+        activeDecks.forEach(deck => {
+          Object.keys(deck.categories).forEach(catName => {
+            pool.push({
+              catKey: makeCatKey(deck.id, catName),
+              deckId: deck.id,
+              deckName: deck.name,
+              catName,
+              words: deck.categories[catName]
+            });
+          });
+        });
+        return pool;
+      }
+
+      function ensureValidSelectedCats() {
+        const pool = getActivePool();
+        const validKeys = new Set(pool.map(p => p.catKey));
+        store.selectedCatKeys = store.selectedCatKeys.filter(k => validKeys.has(k));
+        if (store.selectedCatKeys.length === 0 && pool.length > 0) {
+          store.selectedCatKeys = pool.map(p => p.catKey);
+        }
+      }
+
+      function getSelectedPool() {
+        const pool = getActivePool();
+        const sel = new Set(store.selectedCatKeys);
+        return pool.filter(p => sel.has(p.catKey));
+      }
+
+      function normalizeStr(str) {
+        return String(str || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function parseWordItem(raw) {
+        const trimmed = String(raw || '').trim();
+        const isAntonym = /^x\s+/i.test(trimmed);
+        const display = isAntonym ? trimmed.replace(/^x\s+/i, '').trim() : trimmed;
+
+        // Build accepted normalized variants
+        const variants = new Set();
+        const cleanFull = display.replace(/\([^)]*\)/g, '').trim();
+        variants.add(normalizeStr(trimmed));
+        variants.add(normalizeStr(display));
+        variants.add(normalizeStr(cleanFull));
+        if (isAntonym) {
+          variants.add(normalizeStr('x ' + cleanFull));
+        }
+        // Slash variants e.g. TORPOR/TORPID or PROFOUND (+)/PROFUNDITY
+        cleanFull.split('/').forEach(part => {
+          const p = normalizeStr(part);
+          if (p) {
+            variants.add(p);
+            if (isAntonym) variants.add(normalizeStr('x ' + p));
+          }
+        });
+
+        variants.delete('');
+        return {
+          raw: trimmed,
+          display,
+          isAntonym,
+          variants: Array.from(variants)
+        };
+      }
+
+      function levenshtein(a, b) {
+        const m = a.length;
+        const n = b.length;
+        if (Math.abs(m - n) > 1) return 2;
+        const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+        for (let i = 0; i <= m; i++) dp[i][0] = i;
+        for (let j = 0; j <= n; j++) dp[0][j] = j;
+        for (let i = 1; i <= m; i++) {
+          for (let j = 1; j <= n; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          }
+        }
+        return dp[m][n];
+      }
+
+      function matchTypedWord(inputText, remainingItems) {
+        const norm = normalizeStr(inputText);
+        if (!norm) return null;
+
+        // 1. Exact match on any variant
+        for (const item of remainingItems) {
+          if (item.variants.includes(norm)) return item;
+        }
+
+        // 2. 1-letter Levenshtein typo tolerance for words of length >= 5
+        if (norm.length >= 5) {
+          for (const item of remainingItems) {
+            for (const v of item.variants) {
+              if (v.length >= 5 && levenshtein(norm, v) <= 1) {
+                return item;
+              }
+            }
+          }
+        }
+        return null;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.remove();
+        }, 2300);
+      }
+
+      // =======================================================================
+      // 4. HEADER & NAVIGATION RENDERING
+      // =======================================================================
+      function renderHeader() {
+        const activeDecks = getActiveDecks();
+        const label = document.getElementById('deck-switcher-label');
+        if (label) {
+          if (activeDecks.length === 1) {
+            label.textContent = activeDecks[0].name;
+          } else {
+            label.textContent = `${activeDecks.length} Lists Active`;
+          }
+        }
+
+        // Missed badge on Word Tracker tab
+        const pool = getActivePool();
+        let missedCount = 0;
+        pool.forEach(cat => {
+          cat.words.forEach(w => {
+            const st = store.wordStats[makeWordKey(cat.deckId, cat.catName, w)];
+            if (st && st.status === 'missed') missedCount++;
+          });
+        });
+        const badge = document.getElementById('nav-missed-count');
+        if (badge) {
+          if (missedCount > 0) {
+            badge.textContent = String(missedCount);
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
+        }
+
+        // Popover list
+        const popList = document.getElementById('popover-list');
+        if (popList) {
+          const activeSet = new Set(store.activeDeckIds);
+          popList.innerHTML = '';
+          store.decks.forEach(deck => {
+            const isChecked = activeSet.has(deck.id);
+            const catCount = Object.keys(deck.categories).length;
+            const wordCount = Object.values(deck.categories).reduce((s, a) => s + a.length, 0);
+            const row = document.createElement('label');
+            row.className = 'popover-item';
+            row.innerHTML = `
+              <input type="checkbox" ${isChecked ? 'checked' : ''} style="accent-color:var(--primary);" />
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(deck.name)}</div>
+                <div class="popover-item-meta">${catCount} categories · ${wordCount} words</div>
+              </div>
+            `;
+            const cb = row.querySelector('input');
+            cb.addEventListener('change', () => toggleDeckSelection(deck.id));
+            popList.appendChild(row);
+          });
+        }
+      }
+
+      function toggleDeckSelection(deckId) {
+        const set = new Set(store.activeDeckIds);
+        if (set.has(deckId)) {
+          if (set.size <= 1) {
+            showToast('At least 1 list must stay selected.');
+            renderHeader();
+            renderListsTab();
+            return;
+          }
+          set.delete(deckId);
+        } else {
+          set.add(deckId);
+        }
+        store.activeDeckIds = Array.from(set);
+        // Reset selected categories to all in new merged pool
+        store.selectedCatKeys = getActivePool().map(p => p.catKey);
+        saveState();
+        renderAll(true);
+      }
+
+      function switchTab(tabName) {
+        ui.activeTab = tabName;
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        document.getElementById('tab-practice').classList.toggle('hidden', tabName !== 'practice');
+        document.getElementById('tab-tracker').classList.toggle('hidden', tabName !== 'tracker');
+        document.getElementById('tab-lists').classList.toggle('hidden', tabName !== 'lists');
+
+        if (tabName === 'tracker') renderTrackerTab();
+        if (tabName === 'lists') renderListsTab();
+        if (tabName === 'practice') {
+          renderCategoryDrawer();
+          if (ui.phase === 'recall') {
+            const inp = document.getElementById('recall-input');
+            if (inp && !inp.disabled) setTimeout(() => inp.focus(), 20);
+          }
+        }
+      }
+
+      // =======================================================================
+      // 5. PRACTICE TAB: CATEGORY DRAWER & DRILL ENGINE
+      // =======================================================================
+      function renderCategoryDrawer() {
+        const pool = getActivePool();
+        const selSet = new Set(store.selectedCatKeys);
+        const multiDeck = getActiveDecks().length > 1;
+
+        const pill = document.getElementById('selected-cats-pill');
+        if (pill) {
+          pill.textContent = `${selSet.size} of ${pool.length} selected`;
+        }
+
+        const grid = document.getElementById('cat-selector-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        pool.forEach(cat => {
+          const isSel = selSet.has(cat.catKey);
+          let missed = 0;
+          cat.words.forEach(w => {
+            const st = store.wordStats[makeWordKey(cat.deckId, cat.catName, w)];
+            if (st && st.status === 'missed') missed++;
+          });
+
+          const item = document.createElement('div');
+          item.className = 'cat-item' + (isSel ? ' selected' : '');
+          item.innerHTML = `
+            <label class="cat-item-label">
+              <input type="checkbox" ${isSel ? 'checked' : ''} style="accent-color:var(--primary);" />
+              <div style="min-width:0; flex:1;">
+                <div class="cat-item-name" title="${escapeHtml(cat.catName)}">${escapeHtml(cat.catName)}</div>
+                <div style="font-size:11px; color:var(--text-muted);">
+                  ${cat.words.length} words${missed > 0 ? ` · <span style="color:var(--rose); font-weight:700;">${missed} missed</span>` : ''}${multiDeck ? ` · ${escapeHtml(cat.deckName)}` : ''}
+                </div>
+              </div>
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 8px; font-size:11px;">Solo</button>
+          `;
+
+          item.querySelector('input').addEventListener('change', e => {
+            const next = new Set(store.selectedCatKeys);
+            if (e.target.checked) next.add(cat.catKey);
+            else next.delete(cat.catKey);
+            store.selectedCatKeys = Array.from(next);
+            saveState();
+            renderCategoryDrawer();
+            startNewRound();
+          });
+
+          item.querySelector('button').addEventListener('click', () => {
+            store.selectedCatKeys = [cat.catKey];
+            saveState();
+            renderCategoryDrawer();
+            startNewRound();
+            showToast(`Soloing: ${cat.catName}`);
+          });
+
+          grid.appendChild(item);
+        });
+      }
+
+      function stopTimer() {
+        if (ui.timerId) {
+          clearInterval(ui.timerId);
+          ui.timerId = null;
+        }
+        const el = document.getElementById('timer-display');
+        if (el) {
+          el.classList.add('hidden');
+          el.classList.remove('urgent');
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        if (ui.timerSec <= 0) return;
+        ui.timeLeft = ui.timerSec;
+        const el = document.getElementById('timer-display');
+        if (!el) return;
+        el.classList.remove('hidden');
+        updateTimerText();
+
+        ui.timerId = setInterval(() => {
+          ui.timeLeft--;
+          updateTimerText();
+          if (ui.timeLeft <= 0) {
+            stopTimer();
+            if (ui.phase === 'recall') {
+              showToast('Time is up!');
+              finishAndRevealRound();
+            }
+          }
+        }, 1000);
+      }
+
+      function updateTimerText() {
+        const el = document.getElementById('timer-display');
+        if (!el) return;
+        const m = String(Math.floor(ui.timeLeft / 60)).padStart(2, '0');
+        const s = String(ui.timeLeft % 60).padStart(2, '0');
+        el.textContent = `${m}:${s}`;
+        el.classList.toggle('urgent', ui.timeLeft <= 10);
+      }
+
+      function startNewRound() {
+        stopTimer();
+        const selectedPool = getSelectedPool();
+        const emptyEl = document.getElementById('drill-empty');
+        const activeEl = document.getElementById('drill-active');
+
+        if (selectedPool.length === 0) {
+          emptyEl.classList.remove('hidden');
+          activeEl.classList.add('hidden');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        activeEl.classList.remove('hidden');
+
+        // Pick a category (avoid immediate repeat when possible)
+        let candidates = selectedPool;
+        if (selectedPool.length > 1 && ui.lastCatKey) {
+          candidates = selectedPool.filter(c => c.catKey !== ui.lastCatKey);
+        }
+        const chosenCat = candidates[Math.floor(Math.random() * candidates.length)];
+        ui.currentCatKey = chosenCat.catKey;
+        ui.lastCatKey = chosenCat.catKey;
+        ui.targetItems = chosenCat.words.map(parseWordItem);
+        ui.recalledSet = new Set();
+        ui.hintLevel = 0;
+
+        // Decide round type
+        if (ui.mode === 'wordOnly') {
+          ui.roundType = 'word';
+        } else if (ui.mode === 'category') {
+          ui.roundType = 'category';
+        } else {
+          ui.roundType = Math.random() < 0.55 ? 'word' : 'category';
+        }
+
+        // Source list badge (if 2+ lists active)
+        const deckBadge = document.getElementById('prompt-deck-badge');
+        if (getActiveDecks().length > 1) {
+          deckBadge.textContent = chosenCat.deckName;
+          deckBadge.classList.remove('hidden');
+        } else {
+          deckBadge.classList.add('hidden');
+        }
+
+        if (ui.roundType === 'word') {
+          ui.promptWordItem = ui.targetItems[Math.floor(Math.random() * ui.targetItems.length)];
+          enterIdentifyPhase(chosenCat);
+        } else {
+          ui.promptWordItem = null;
+          enterRecallPhase(chosenCat);
+        }
+      }
+
+      function enterIdentifyPhase(chosenCat) {
+        ui.phase = 'identify';
+        document.getElementById('step-identify').classList.remove('hidden');
+        document.getElementById('step-recall').classList.add('hidden');
+
+        const typeBadge = document.getElementById('prompt-type-badge');
+        typeBadge.textContent = 'WORD → CATEGORY';
+        typeBadge.className = 'badge-pill badge-indigo';
+
+        const antBadge = document.getElementById('prompt-antonym-badge');
+        antBadge.classList.toggle('hidden', !ui.promptWordItem.isAntonym);
+
+        document.getElementById('prompt-title').textContent = ui.promptWordItem.display;
+        document.getElementById('prompt-subtitle').textContent =
+          ui.mode === 'wordOnly'
+            ? 'Identify which category this word belongs to.'
+            : 'Step 1: Identify the category, then recall all sibling words.';
+
+        const feedbackEl = document.getElementById('identify-feedback');
+        feedbackEl.classList.add('hidden');
+        feedbackEl.innerHTML = '';
+
+        // Build 4-6 choices from the FULL active pool so soloing 1 category still has distractors
+        const fullPool = getActivePool();
+        const distractors = fullPool
+          .filter(c => c.catKey !== chosenCat.catKey)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, Math.min(5, Math.max(0, fullPool.length - 1)));
+
+        const choices = [chosenCat, ...distractors].sort(() => Math.random() - 0.5);
+        const grid = document.getElementById('choice-grid');
+        grid.innerHTML = '';
+
+        choices.forEach(choice => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          btn.textContent = choice.catName;
+          btn.addEventListener('click', () => handleCategoryChoice(btn, choice, chosenCat));
+          grid.appendChild(btn);
+        });
+      }
+
+      function handleCategoryChoice(clickedBtn, choice, correctCat) {
+        if (ui.phase !== 'identify') return;
+        const isCorrect = choice.catKey === correctCat.catKey;
+        const buttons = document.querySelectorAll('#choice-grid .choice-btn');
+        buttons.forEach(b => {
+          b.disabled = true;
+          if (b.textContent === correctCat.catName) b.classList.add('correct');
+        });
+        if (!isCorrect) clickedBtn.classList.add('wrong');
+
+        // Record stat for the prompt word in wordOnly mode
+        if (ui.mode === 'wordOnly') {
+          recordWordResult(correctCat.deckId, correctCat.catName, ui.promptWordItem.raw, isCorrect);
+          saveState();
+          renderHeader();
+        }
+
+        const feedbackEl = document.getElementById('identify-feedback');
+        feedbackEl.className = 'feedback-banner ' + (isCorrect ? 'ok' : 'err');
+        feedbackEl.classList.remove('hidden');
+
+        if (ui.mode === 'wordOnly') {
+          ui.phase = 'complete';
+          feedbackEl.innerHTML = `
+            <span>${isCorrect ? '✓ Correct!' : `✗ Belongs to: ${escapeHtml(correctCat.catName)}`}</span>
+            <button id="btn-wordonly-next" type="button" class="btn btn-primary btn-sm">Next Word →</button>
+          `;
+          document.getElementById('btn-wordonly-next').addEventListener('click', () => startNewRound());
+        } else {
+          // Pre-mark prompt word as recalled and transition to rapid recall
+          ui.recalledSet.add(ui.promptWordItem.raw);
+          feedbackEl.innerHTML = `
+            <span>${isCorrect ? '✓ Correct!' : `✗ It belongs to ${escapeHtml(correctCat.catName)}.`} Now recall the remaining sibling words...</span>
+          `;
+          setTimeout(() => {
+            if (ui.currentCatKey === correctCat.catKey && ui.phase === 'identify') {
+              enterRecallPhase(correctCat);
+            }
+          }, 750);
+        }
+      }
+
+      function enterRecallPhase(chosenCat) {
+        ui.phase = 'recall';
+        ui.hintLevel = 0;
+
+        document.getElementById('step-identify').classList.add('hidden');
+        document.getElementById('step-recall').classList.remove('hidden');
+
+        const typeBadge = document.getElementById('prompt-type-badge');
+        typeBadge.textContent = 'CATEGORY RECALL';
+        typeBadge.className = 'badge-pill badge-indigo';
+        document.getElementById('prompt-antonym-badge').classList.add('hidden');
+
+        document.getElementById('prompt-title').textContent = chosenCat.catName;
+        document.getElementById('prompt-subtitle').textContent = `Recall all ${ui.targetItems.length} words in this category.`;
+
+        document.getElementById('recall-controls').classList.remove('hidden');
+        document.getElementById('missed-section').classList.add('hidden');
+        document.getElementById('post-round-bar').classList.add('hidden');
+
+        const inp = document.getElementById('recall-input');
+        inp.value = '';
+        inp.disabled = false;
+
+        updateRecallProgress();
+        renderRecalledChips();
+        renderHintTray();
+        startTimer();
+        setTimeout(() => inp.focus(), 20);
+      }
+
+      function updateRecallProgress() {
+        const total = ui.targetItems.length;
+        const count = ui.recalledSet.size;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        document.getElementById('recall-count-label').textContent = `${count} / ${total} recalled`;
+        document.getElementById('recall-pct-label').textContent = `${pct}%`;
+        document.getElementById('recall-progress-fill').style.width = `${pct}%`;
+      }
+
+      function renderRecalledChips() {
+        const box = document.getElementById('recalled-chips');
+        box.innerHTML = '';
+        if (ui.recalledSet.size === 0) {
+          box.innerHTML = '<span style="font-size:12px; color:var(--text-subtle); font-style:italic;">Start typing words from this category...</span>';
+          return;
+        }
+        ui.targetItems.forEach(item => {
+          if (!ui.recalledSet.has(item.raw)) return;
+          const chip = document.createElement('span');
+          chip.className = 'word-chip recalled';
+          chip.innerHTML = item.isAntonym
+            ? `<span class="x-tag">X</span><span>${escapeHtml(item.display)}</span>`
+            : `<span>${escapeHtml(item.display)}</span>`;
+          box.appendChild(chip);
+        });
+      }
+
+      function formatInitialHint(item, letters) {
+        const parts = item.display
+          .split('/')
+          .map(p => p.replace(/\([^)]*\)/g, '').trim())
+          .filter(Boolean);
+        return parts
+          .map(p => {
+            const slice = p.slice(0, Math.min(letters, p.length));
+            return p.length > letters ? `${slice}...` : slice;
+          })
+          .join(' / ');
+      }
+
+      function renderHintTray() {
+        const tray = document.getElementById('hint-tray');
+        const btn = document.getElementById('btn-hint');
+        const title = document.getElementById('hint-tray-title');
+        const chips = document.getElementById('hint-chips');
+
+        const remaining = ui.targetItems.filter(i => !ui.recalledSet.has(i.raw));
+
+        if (ui.phase !== 'recall' || ui.hintLevel === 0 || remaining.length === 0) {
+          tray.classList.add('hidden');
+          btn.textContent = 'Hint (Show Initials)';
+          return;
+        }
+
+        const letters = ui.hintLevel === 1 ? 1 : 2;
+        btn.textContent = ui.hintLevel === 1 ? 'Show 2nd Letter' : 'Hide Hints';
+        title.textContent =
+          ui.hintLevel === 1
+            ? `Remaining word initials (${remaining.length} left):`
+            : `First 2 letters of remaining words (${remaining.length} left):`;
+
+        chips.innerHTML = '';
+        remaining.forEach(item => {
+          const text = formatInitialHint(item, letters);
+          const chip = document.createElement('span');
+          chip.className = 'hint-chip' + (item.isAntonym ? ' antonym' : '');
+          chip.innerHTML = item.isAntonym
+            ? `<span class="x-tag">X</span><span>${escapeHtml(text)}</span>`
+            : escapeHtml(text);
+          chips.appendChild(chip);
+        });
+
+        tray.classList.remove('hidden');
+      }
+
+      function cycleHint() {
+        if (ui.phase !== 'recall') return;
+        ui.hintLevel = (ui.hintLevel + 1) % 3;
+        renderHintTray();
+        const inp = document.getElementById('recall-input');
+        if (inp) inp.focus();
+      }
+
+      function submitRecallInput() {
+        if (ui.phase !== 'recall') return;
+        const inp = document.getElementById('recall-input');
+        const rawVal = inp.value.trim();
+        if (!rawVal) return;
+
+        const remaining = ui.targetItems.filter(i => !ui.recalledSet.has(i.raw));
+        const matched = matchTypedWord(rawVal, remaining);
+
+        if (matched) {
+          ui.recalledSet.add(matched.raw);
+          inp.value = '';
+          const pill = document.getElementById('match-toast-pill');
+          pill.textContent = `✓ ${matched.display}`;
+          pill.classList.remove('hidden');
+          clearTimeout(pill._t);
+          pill._t = setTimeout(() => pill.classList.add('hidden'), 1000);
+
+          updateRecallProgress();
+          renderRecalledChips();
+          renderHintTray();
+
+          if (ui.recalledSet.size === ui.targetItems.length) {
+            finishAndRevealRound();
+          }
+        } else {
+          inp.classList.remove('shake');
+          void inp.offsetWidth;
+          inp.classList.add('shake');
+          inp.select();
+        }
+      }
+
+      function recordWordResult(deckId, catName, rawWord, isRecalled) {
+        const key = makeWordKey(deckId, catName, rawWord);
+        const cur = store.wordStats[key] || { recalled: 0, missed: 0, status: 'unseen' };
+        if (isRecalled) {
+          cur.recalled++;
+          cur.status = 'recalled';
+        } else {
+          cur.missed++;
+          cur.status = 'missed';
+        }
+        store.wordStats[key] = cur;
+      }
+
+      function finishAndRevealRound() {
+        if (ui.phase === 'complete') return;
+        stopTimer();
+        ui.phase = 'complete';
+        ui.hintLevel = 0;
+
+        document.getElementById('recall-controls').classList.add('hidden');
+        document.getElementById('recall-input').disabled = true;
+        renderHintTray();
+
+        const pool = getActivePool();
+        const catObj = pool.find(c => c.catKey === ui.currentCatKey);
+
+        const missedItems = ui.targetItems.filter(i => !ui.recalledSet.has(i.raw));
+
+        // Update Word Tracker stats
+        if (catObj) {
+          ui.targetItems.forEach(item => {
+            const ok = ui.recalledSet.has(item.raw);
+            recordWordResult(catObj.deckId, catObj.catName, item.raw, ok);
+          });
+          saveState();
+          renderHeader();
+          renderCategoryDrawer();
+        }
+
+        // Render missed chips
+        const missedSection = document.getElementById('missed-section');
+        const missedBox = document.getElementById('missed-chips');
+        missedBox.innerHTML = '';
+        if (missedItems.length > 0) {
+          missedSection.classList.remove('hidden');
+          missedItems.forEach(item => {
+            const chip = document.createElement('span');
+            chip.className = 'word-chip missed';
+            chip.innerHTML = item.isAntonym
+              ? `<span class="x-tag">X</span><span>${escapeHtml(item.display)}</span>`
+              : `<span>${escapeHtml(item.display)}</span>`;
+            missedBox.appendChild(chip);
+          });
+        } else {
+          missedSection.classList.add('hidden');
+        }
+
+        const total = ui.targetItems.length;
+        const got = ui.recalledSet.size;
+        const pct = total > 0 ? Math.round((got / total) * 100) : 0;
+        document.getElementById('round-summary').textContent =
+          missedItems.length === 0
+            ? `Perfect! ${got}/${total} (100%) recalled.`
+            : `Score: ${got}/${total} (${pct}%) — ${missedItems.length} missed.`;
+
+        document.getElementById('post-round-bar').classList.remove('hidden');
+      }
+
+      // =======================================================================
+      // 6. WORD TRACKER TAB
+      // =======================================================================
+      function renderTrackerTab() {
+        const pool = getActivePool();
+        const multiDeck = getActiveDecks().length > 1;
+
+        // Populate category dropdown
+        const catSelect = document.getElementById('tracker-category');
+        const prevCat = catSelect.value;
+        catSelect.innerHTML = '<option value="all">All Categories</option>';
+        pool.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.catKey;
+          opt.textContent = multiDeck ? `${c.catName} (${c.deckName})` : c.catName;
+          catSelect.appendChild(opt);
+        });
+        if (Array.from(catSelect.options).some(o => o.value === prevCat)) {
+          catSelect.value = prevCat;
+        }
+
+        const searchQ = normalizeStr(document.getElementById('tracker-search').value);
+        const statusFilter = document.getElementById('tracker-status').value;
+        const catFilter = catSelect.value;
+
+        let total = 0, recalled = 0, missed = 0, unseen = 0;
+        const rows = [];
+
+        pool.forEach(cat => {
+          cat.words.forEach(rawWord => {
+            total++;
+            const key = makeWordKey(cat.deckId, cat.catName, rawWord);
+            const st = store.wordStats[key] || { recalled: 0, missed: 0, status: 'unseen' };
+            if (st.status === 'recalled') recalled++;
+            else if (st.status === 'missed') missed++;
+            else unseen++;
+
+            if (statusFilter !== 'all' && st.status !== statusFilter) return;
+            if (catFilter !== 'all' && cat.catKey !== catFilter) return;
+            if (searchQ) {
+              const hay = normalizeStr(`${rawWord} ${cat.catName} ${cat.deckName}`);
+              if (!hay.includes(searchQ)) return;
+            }
+            rows.push({ cat, rawWord, key, st });
+          });
+        });
+
+        document.getElementById('stat-total').textContent = String(total);
+        document.getElementById('stat-recalled').textContent = String(recalled);
+        document.getElementById('stat-missed').textContent = String(missed);
+        document.getElementById('stat-unseen').textContent = String(unseen);
+
+        const tbody = document.getElementById('tracker-tbody');
+        const emptyEl = document.getElementById('tracker-empty');
+        tbody.innerHTML = '';
+
+        if (rows.length === 0) {
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        rows.forEach(({ cat, rawWord, key, st }) => {
+          const parsed = parseWordItem(rawWord);
+          const tr = document.createElement('tr');
+          const statusBadge =
+            st.status === 'recalled'
+              ? '<span class="badge-pill badge-emerald">Recalled</span>'
+              : st.status === 'missed'
+              ? '<span class="badge-pill badge-rose">Missed</span>'
+              : '<span class="badge-pill badge-slate">Unseen</span>';
+
+          const nextLabel = st.status === 'recalled' ? 'Mark Missed' : 'Mark Recalled';
+
+          tr.innerHTML = `
+            <td style="font-weight:700;">
+              ${parsed.isAntonym ? '<span class="x-tag" style="margin-right:5px;">X</span>' : ''}${escapeHtml(parsed.display)}
+            </td>
+            <td>
+              <div style="font-weight:600;">${escapeHtml(cat.catName)}</div>
+              ${multiDeck ? `<span class="badge-pill badge-slate" style="margin-top:3px; font-size:10px;">${escapeHtml(cat.deckName)}</span>` : ''}
+            </td>
+            <td>${statusBadge}</td>
+            <td style="font-family:ui-monospace, monospace; font-size:12px;">
+              <span style="color:var(--emerald); font-weight:700;">✓ ${st.recalled}</span>
+              <span style="color:var(--text-subtle);"> / </span>
+              <span style="color:var(--rose); font-weight:700;">✗ ${st.missed}</span>
+            </td>
+            <td style="text-align:right;">
+              <button type="button" class="btn btn-secondary btn-sm">${nextLabel}</button>
+            </td>
+          `;
+
+          tr.querySelector('button').addEventListener('click', () => {
+            const cur = store.wordStats[key] || { recalled: 0, missed: 0, status: 'unseen' };
+            if (cur.status === 'recalled') {
+              cur.status = 'missed';
+              cur.missed++;
+            } else {
+              cur.status = 'recalled';
+              cur.recalled++;
+            }
+            store.wordStats[key] = cur;
+            saveState();
+            renderHeader();
+            renderTrackerTab();
+          });
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      // =======================================================================
+      // 7. JSON LISTS TAB (MULTI-SELECT, INLINE RENAME, ADD, REMOVE)
+      // =======================================================================
+      function parseIncomingJson(rawText, overrideName) {
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch (e) {
+          return { error: 'Invalid JSON syntax: ' + e.message };
+        }
+        if (!isPlainObject(parsed)) {
+          return { error: 'JSON root must be an object with a "categories" field.' };
+        }
+
+        const name =
+          (overrideName && overrideName.trim()) ||
+          (typeof parsed.name === 'string' && parsed.name.trim()) ||
+          (typeof parsed.title === 'string' && parsed.title.trim()) ||
+          'Custom Word List';
+
+        const catsRaw = parsed.categories;
+        const cleanCats = {};
+
+        if (isPlainObject(catsRaw)) {
+          Object.keys(catsRaw).forEach(k => {
+            if (Array.isArray(catsRaw[k])) {
+              const words = catsRaw[k].filter(w => typeof w === 'string' && w.trim()).map(w => w.trim());
+              if (words.length > 0) cleanCats[k.trim()] = Array.from(new Set(words));
+            }
+          });
+        } else if (Array.isArray(catsRaw)) {
+          catsRaw.forEach(entry => {
+            if (isPlainObject(entry) && typeof entry.name === 'string' && Array.isArray(entry.words)) {
+              const words = entry.words.filter(w => typeof w === 'string' && w.trim()).map(w => w.trim());
+              if (words.length > 0) cleanCats[entry.name.trim()] = Array.from(new Set(words));
+            }
+          });
+        } else {
+          return { error: 'Missing "categories" object (e.g., { "CATEGORY": ["WORD1", "WORD2"] }).' };
+        }
+
+        const catCount = Object.keys(cleanCats).length;
+        if (catCount === 0) {
+          return { error: 'No valid categories with words were found.' };
+        }
+        const wordCount = Object.values(cleanCats).reduce((s, a) => s + a.length, 0);
+
+        return {
+          deck: {
+            id: 'deck-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            name,
+            categories: cleanCats
+          },
+          catCount,
+          wordCount
+        };
+      }
+
+      function renderListsTab() {
+        const grid = document.getElementById('decks-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        const hasDefault = store.decks.some(d => d.id === DEFAULT_DECK_ID);
+        document.getElementById('btn-restore-default').classList.toggle('hidden', hasDefault);
+
+        const activeSet = new Set(store.activeDeckIds);
+
+        store.decks.forEach(deck => {
+          const isActive = activeSet.has(deck.id);
+          const isRenaming = ui.renamingDeckId === deck.id;
+          const isDeleting = ui.deletingDeckId === deck.id;
+          const catCount = Object.keys(deck.categories).length;
+          const wordCount = Object.values(deck.categories).reduce((s, a) => s + a.length, 0);
+
+          const card = document.createElement('div');
+          card.className = 'deck-card' + (isActive ? ' active' : '');
+
+          const top = document.createElement('div');
+          top.className = 'deck-card-top';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = isActive;
+          cb.style.marginTop = '4px';
+          cb.style.accentColor = 'var(--primary)';
+          cb.addEventListener('change', () => toggleDeckSelection(deck.id));
+          top.appendChild(cb);
+
+          const info = document.createElement('div');
+          info.style.flex = '1';
+          info.style.minWidth = '0';
+
+          if (isRenaming) {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'text-input';
+            input.style.width = '100%';
+            input.style.padding = '6px 10px';
+            input.value = deck.name;
+
+            const saveRename = () => {
+              const trimmed = input.value.trim();
+              if (trimmed) {
+                deck.name = trimmed;
+                saveState();
+                showToast('List renamed.');
+              }
+              ui.renamingDeckId = null;
+              renderAll(false);
+            };
+
+            input.addEventListener('keydown', e => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                saveRename();
+              } else if (e.key === 'Escape') {
+                ui.renamingDeckId = null;
+                renderListsTab();
+              }
+            });
+
+            const btnRow = document.createElement('div');
+            btnRow.style.display = 'flex';
+            btnRow.style.gap = '6px';
+            btnRow.style.marginTop = '6px';
+
+            const saveBtn = document.createElement('button');
+            saveBtn.type = 'button';
+            saveBtn.className = 'btn btn-primary btn-sm';
+            saveBtn.textContent = 'Save';
+            saveBtn.addEventListener('click', saveRename);
+
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'btn btn-secondary btn-sm';
+            cancelBtn.textContent = 'Cancel';
+            cancelBtn.addEventListener('click', () => {
+              ui.renamingDeckId = null;
+              renderListsTab();
+            });
+
+            btnRow.appendChild(saveBtn);
+            btnRow.appendChild(cancelBtn);
+            info.appendChild(input);
+            info.appendChild(btnRow);
+            setTimeout(() => { input.focus(); input.select(); }, 10);
+          } else {
+            info.innerHTML = `
+              <div style="font-weight:800; font-size:15px; word-break:break-word;">${escapeHtml(deck.name)}</div>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${catCount} categories · ${wordCount} words</div>
+            `;
+          }
+
+          top.appendChild(info);
+          card.appendChild(top);
+
+          const actions = document.createElement('div');
+          actions.className = 'deck-card-actions';
+
+          if (isDeleting) {
+            actions.innerHTML = `<span style="font-size:12px; font-weight:700; color:var(--rose); align-self:center;">Remove this list?</span>`;
+            const yesBtn = document.createElement('button');
+            yesBtn.type = 'button';
+            yesBtn.className = 'btn btn-rose btn-sm';
+            yesBtn.textContent = 'Confirm Remove';
+            yesBtn.addEventListener('click', () => {
+              store.decks = store.decks.filter(d => d.id !== deck.id);
+              store.activeDeckIds = store.activeDeckIds.filter(id => id !== deck.id);
+              if (store.activeDeckIds.length === 0 && store.decks.length > 0) {
+                store.activeDeckIds = [store.decks[0].id];
+              }
+              ui.deletingDeckId = null;
+              ensureValidSelectedCats();
+              saveState();
+              showToast('List removed.');
+              renderAll(true);
+            });
+
+            const noBtn = document.createElement('button');
+            noBtn.type = 'button';
+            noBtn.className = 'btn btn-secondary btn-sm';
+            noBtn.textContent = 'Cancel';
+            noBtn.addEventListener('click', () => {
+              ui.deletingDeckId = null;
+              renderListsTab();
+            });
+
+            actions.appendChild(yesBtn);
+            actions.appendChild(noBtn);
+          } else {
+            const renameBtn = document.createElement('button');
+            renameBtn.type = 'button';
+            renameBtn.className = 'btn btn-secondary btn-sm';
+            renameBtn.textContent = 'Rename';
+            renameBtn.addEventListener('click', () => {
+              ui.renamingDeckId = deck.id;
+              ui.deletingDeckId = null;
+              renderListsTab();
+            });
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn btn-rose btn-sm';
+            removeBtn.textContent = 'Remove';
+            if (store.decks.length <= 1) {
+              removeBtn.disabled = true;
+              removeBtn.style.opacity = '0.45';
+              removeBtn.title = 'Cannot remove the last remaining list';
+            } else {
+              removeBtn.addEventListener('click', () => {
+                ui.deletingDeckId = deck.id;
+                ui.renamingDeckId = null;
+                renderListsTab();
+              });
+            }
+
+            actions.appendChild(renameBtn);
+            actions.appendChild(removeBtn);
+          }
+
+          card.appendChild(actions);
+          grid.appendChild(card);
+        });
+      }
+
+      function renderAll(restartRound) {
+        ensureValidSelectedCats();
+        renderHeader();
+        renderCategoryDrawer();
+        if (ui.activeTab === 'tracker') renderTrackerTab();
+        if (ui.activeTab === 'lists') renderListsTab();
+        if (restartRound) startNewRound();
+      }
+
+      // =======================================================================
+      // 8. EVENT WIRING & SYNCHRONOUS BOOT
+      // =======================================================================
+      function bindEvents() {
+        // Navigation tabs
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Header multi-deck popover
+        const popBtn = document.getElementById('btn-deck-popover');
+        const popover = document.getElementById('deck-popover');
+        popBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          ui.popoverOpen = !ui.popoverOpen;
+          popover.classList.toggle('hidden', !ui.popoverOpen);
+          popBtn.setAttribute('aria-expanded', String(ui.popoverOpen));
+        });
+
+        document.addEventListener('click', e => {
+          if (ui.popoverOpen && !popover.contains(e.target) && !popBtn.contains(e.target)) {
+            ui.popoverOpen = false;
+            popover.classList.add('hidden');
+            popBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+
+        document.getElementById('btn-popover-all').addEventListener('click', () => {
+          store.activeDeckIds = store.decks.map(d => d.id);
+          store.selectedCatKeys = getActivePool().map(p => p.catKey);
+          saveState();
+          renderAll(true);
+        });
+
+        document.getElementById('btn-popover-manage').addEventListener('click', () => {
+          ui.popoverOpen = false;
+          popover.classList.add('hidden');
+          switchTab('lists');
+        });
+
+        // Mode selector
+        document.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.mode = btn.dataset.mode;
+            document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+            startNewRound();
+          });
+        });
+
+        // Timer selector
+        document.getElementById('timer-select').addEventListener('change', e => {
+          ui.timerSec = Number(e.target.value) || 0;
+          if (ui.phase === 'recall') startTimer();
+        });
+
+        // Category drawer toggle
+        document.getElementById('btn-toggle-drawer').addEventListener('click', () => {
+          ui.drawerOpen = !ui.drawerOpen;
+          document.getElementById('drawer-body').classList.toggle('hidden', !ui.drawerOpen);
+          document.getElementById('drawer-chevron').classList.toggle('open', ui.drawerOpen);
+        });
+
+        document.getElementById('btn-cats-all').addEventListener('click', () => {
+          store.selectedCatKeys = getActivePool().map(p => p.catKey);
+          saveState();
+          renderCategoryDrawer();
+          startNewRound();
+        });
+
+        document.getElementById('btn-empty-select-all').addEventListener('click', () => {
+          store.selectedCatKeys = getActivePool().map(p => p.catKey);
+          saveState();
+          renderCategoryDrawer();
+          startNewRound();
+        });
+
+        document.getElementById('btn-cats-clear').addEventListener('click', () => {
+          store.selectedCatKeys = [];
+          saveState();
+          renderCategoryDrawer();
+          startNewRound();
+        });
+
+        document.getElementById('btn-cats-weak').addEventListener('click', () => {
+          const pool = getActivePool();
+          const weak = pool
+            .filter(cat => cat.words.some(w => {
+              const st = store.wordStats[makeWordKey(cat.deckId, cat.catName, w)];
+              return st && st.status === 'missed';
+            }))
+            .map(c => c.catKey);
+          if (weak.length === 0) {
+            showToast('No missed words logged yet!');
+            return;
+          }
+          store.selectedCatKeys = weak;
+          saveState();
+          renderCategoryDrawer();
+          startNewRound();
+          showToast(`Selected ${weak.length} categories with missed words.`);
+        });
+
+        // Drill actions
+        document.getElementById('btn-skip').addEventListener('click', () => startNewRound());
+        document.getElementById('btn-hint').addEventListener('click', cycleHint);
+        document.getElementById('btn-hide-hints').addEventListener('click', () => {
+          ui.hintLevel = 0;
+          renderHintTray();
+          document.getElementById('recall-input').focus();
+        });
+        document.getElementById('btn-finish-round').addEventListener('click', finishAndRevealRound);
+        document.getElementById('btn-next-round').addEventListener('click', () => startNewRound());
+
+        const recallInput = document.getElementById('recall-input');
+        recallInput.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ',') {
+            e.preventDefault();
+            submitRecallInput();
+          }
+        });
+
+        // Global keyboard shortcuts
+        document.addEventListener('keydown', e => {
+          if (ui.activeTab !== 'practice') return;
+          if (e.altKey && e.key.toLowerCase() === 'h' && ui.phase === 'recall') {
+            e.preventDefault();
+            cycleHint();
+            return;
+          }
+          if (e.key === 'Enter' && ui.phase === 'complete') {
+            e.preventDefault();
+            startNewRound();
+          }
+        });
+
+        // Word Tracker filters & actions
+        document.getElementById('tracker-search').addEventListener('input', renderTrackerTab);
+        document.getElementById('tracker-status').addEventListener('change', renderTrackerTab);
+        document.getElementById('tracker-category').addEventListener('change', renderTrackerTab);
+
+        document.getElementById('btn-drill-missed').addEventListener('click', () => {
+          const pool = getActivePool();
+          const missedCats = pool
+            .filter(cat => cat.words.some(w => {
+              const st = store.wordStats[makeWordKey(cat.deckId, cat.catName, w)];
+              return st && st.status === 'missed';
+            }))
+            .map(c => c.catKey);
+          if (missedCats.length === 0) {
+            showToast('No missed words to drill!');
+            return;
+          }
+          store.selectedCatKeys = missedCats;
+          saveState();
+          switchTab('practice');
+          startNewRound();
+          showToast(`Drilling ${missedCats.length} categories with missed words.`);
+        });
+
+        const resetBtn = document.getElementById('btn-reset-stats');
+        const resetBox = document.getElementById('reset-confirm-box');
+        resetBtn.addEventListener('click', () => {
+          resetBtn.classList.add('hidden');
+          resetBox.classList.remove('hidden');
+        });
+        document.getElementById('btn-reset-no').addEventListener('click', () => {
+          resetBox.classList.add('hidden');
+          resetBtn.classList.remove('hidden');
+        });
+        document.getElementById('btn-reset-yes').addEventListener('click', () => {
+          const activeSet = new Set(store.activeDeckIds);
+          Object.keys(store.wordStats).forEach(k => {
+            const deckId = k.split('::')[0];
+            if (activeSet.has(deckId)) delete store.wordStats[k];
+          });
+          saveState();
+          resetBox.classList.add('hidden');
+          resetBtn.classList.remove('hidden');
+          renderHeader();
+          renderTrackerTab();
+          showToast('Progress reset for active lists.');
+        });
+
+        // JSON Lists actions
+        document.getElementById('btn-restore-default').addEventListener('click', () => {
+          if (!store.decks.some(d => d.id === DEFAULT_DECK_ID)) {
+            store.decks.unshift(createDefaultDeck());
+            store.activeDeckIds.push(DEFAULT_DECK_ID);
+            store.selectedCatKeys = getActivePool().map(p => p.catKey);
+            saveState();
+            renderAll(true);
+            showToast('Default GRE list restored.');
+          }
+        });
+
+        document.getElementById('btn-copy-template').addEventListener('click', () => {
+          const ta = document.createElement('textarea');
+          ta.value = JSON_TEMPLATE;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast('JSON template copied to clipboard.');
+          } catch (e) {
+            showToast('Could not copy automatically.');
+          }
+          ta.remove();
+        });
+
+        document.getElementById('btn-download-active').addEventListener('click', () => {
+          const activeDecks = getActiveDecks();
+          const mergedCats = {};
+          activeDecks.forEach(d => {
+            Object.keys(d.categories).forEach(cat => {
+              mergedCats[cat] = d.categories[cat];
+            });
+          });
+          const payload = {
+            name: activeDecks.length === 1 ? activeDecks[0].name : `Combined (${activeDecks.length} Lists)`,
+            categories: mergedCats
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'vocab_list.json';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+
+        const jsonTextarea = document.getElementById('new-list-json');
+        const liveBadge = document.getElementById('json-live-badge');
+        const errBox = document.getElementById('json-error-msg');
+
+        const validateLive = () => {
+          const txt = jsonTextarea.value.trim();
+          errBox.classList.add('hidden');
+          if (!txt) {
+            liveBadge.textContent = 'Waiting for JSON...';
+            liveBadge.style.color = 'var(--text-muted)';
+            return;
+          }
+          const res = parseIncomingJson(txt, document.getElementById('new-list-name').value);
+          if (res.error) {
+            liveBadge.textContent = 'Invalid JSON';
+            liveBadge.style.color = 'var(--rose)';
+          } else {
+            liveBadge.textContent = `Valid: ${res.catCount} categories, ${res.wordCount} words`;
+            liveBadge.style.color = 'var(--emerald)';
+          }
+        };
+
+        jsonTextarea.addEventListener('input', validateLive);
+
+        document.getElementById('input-file-json').addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            jsonTextarea.value = String(reader.result || '');
+            validateLive();
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('btn-add-list').addEventListener('click', () => {
+          const txt = jsonTextarea.value.trim();
+          const nameOverride = document.getElementById('new-list-name').value;
+          const res = parseIncomingJson(txt, nameOverride);
+          if (res.error) {
+            errBox.textContent = res.error;
+            errBox.classList.remove('hidden');
+            return;
+          }
+          errBox.classList.add('hidden');
+          store.decks.push(res.deck);
+          store.activeDeckIds.push(res.deck.id);
+          store.selectedCatKeys = getActivePool().map(p => p.catKey);
+          saveState();
+
+          jsonTextarea.value = '';
+          document.getElementById('new-list-name').value = '';
+          validateLive();
+          renderAll(true);
+          showToast(`Added "${res.deck.name}" (${res.wordCount} words).`);
+        });
+      }
+
+      function init() {
+        loadState();
+        ensureValidSelectedCats();
+        bindEvents();
+        renderHeader();
+        renderCategoryDrawer();
+        startNewRound();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
