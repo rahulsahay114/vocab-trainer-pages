@@ -1,0 +1,7 @@
+name = "vocab-recall-trainer"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "./public"
+
+[[kv_namespaces]]
+binding = "VOCAB_GYM_KV"
+id = "d692a02b676c40928ae2e1e206af3915"
