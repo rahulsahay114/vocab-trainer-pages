@@ -31,11 +31,11 @@ function checkAuth(request, env) {
 }
 
 function checkBinding(env) {
-  if (!env.VOCAB_KV) {
+  if (!env.VOCAB_GYM_KV) {
     return new Response(
       JSON.stringify({
         ok: false,
-        error: "KV binding 'VOCAB_KV' is missing. Add it in wrangler.toml or Pages Settings > Bindings.",
+        error: "KV binding 'VOCAB_GYM_KV' is missing. Add it in wrangler.toml or Pages Settings > Bindings.",
       }),
       { status: 500, headers: JSON_HEADERS }
     );
@@ -54,7 +54,7 @@ export async function onRequestGet(context) {
   if (authErr) return authErr;
 
   const kvKey = getKvKey(request);
-  const raw = await env.VOCAB_KV.get(kvKey, "text");
+  const raw = await env.VOCAB_GYM_KV.get(kvKey, "text");
 
   if (!raw) {
     return new Response(
@@ -132,7 +132,7 @@ async function saveState(context) {
   const updatedAt = Date.now();
   const envelope = JSON.stringify({ updatedAt, state: statePayload });
 
-  await env.VOCAB_KV.put(kvKey, envelope);
+  await env.VOCAB_GYM_KV.put(kvKey, envelope);
 
   return new Response(
     JSON.stringify({ ok: true, key: kvKey, updatedAt }),
@@ -159,7 +159,7 @@ export async function onRequestDelete(context) {
   if (authErr) return authErr;
 
   const kvKey = getKvKey(request);
-  await env.VOCAB_KV.delete(kvKey);
+  await env.VOCAB_GYM_KV.delete(kvKey);
 
   return new Response(
     JSON.stringify({ ok: true, deleted: kvKey }),
