@@ -991,6 +991,216 @@
       .nav-tab { flex: 1; justify-content: center; padding: 8px 6px; font-size: 12px; }
     }
   </style>
+  
+  <script>
+(function () {
+  const STORAGE_KEY = "vocab_recall_trainer_v4";
+  const META_KEY = "vocab_recall_trainer_v4_kv_meta";
+  const TOKEN_KEY = "vocab_recall_trainer_sync_token";
+  const urlParams = new URLSearchParams(window.location.search);
+  const PROFILE = urlParams.get("profile") || "default";
+  const ENDPOINT = `/api/state?profile=${encodeURIComponent(PROFILE)}`;
+
+  const nativeSetItem = Storage.prototype.setItem;
+  const nativeRemoveItem = Storage.prototype.removeItem;
+
+  const preBootRaw = localStorage.getItem(STORAGE_KEY);
+  const hadPreBootState = preBootRaw !== null;
+
+  let isHydrating = false;
+  let initialSyncComplete = false;
+  let saveTimer = null;
+  let pendingRaw = null;
+  let statusBadge = null;
+
+  function getMeta() {
+    try {
+      return JSON.parse(localStorage.getItem(META_KEY) || "{}") || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function setMeta(updatedAt, rawSnapshot) {
+    nativeSetItem.call(
+      localStorage,
+      META_KEY,
+      JSON.stringify({ updatedAt, length: rawSnapshot ? rawSnapshot.length : 0 })
+    );
+  }
+
+  function getHeaders() {
+    const headers = { "Content-Type": "application/json" };
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    return headers;
+  }
+
+  function updateBadge(text, color) {
+    if (!statusBadge) return;
+    statusBadge.textContent = text;
+    statusBadge.style.borderColor = color;
+    statusBadge.style.color = color;
+  }
+
+  function mountBadge() {
+    statusBadge = document.createElement("button");
+    statusBadge.type = "button";
+    statusBadge.title = "Click to force sync or configure optional SYNC_TOKEN";
+    Object.assign(statusBadge.style, {
+      position: "fixed",
+      right: "14px",
+      bottom: "14px",
+      zIndex: "9999",
+      padding: "6px 11px",
+      borderRadius: "999px",
+      fontSize: "12px",
+      fontFamily: "system-ui, -apple-system, sans-serif",
+      fontWeight: "600",
+      background: "rgba(15, 23, 42, 0.9)",
+      color: "#94a3b8",
+      border: "1px solid #475569",
+      cursor: "pointer",
+      boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
+    });
+    statusBadge.textContent = "KV: Connecting...";
+    statusBadge.addEventListener("click", async () => {
+      const currentToken = localStorage.getItem(TOKEN_KEY) || "";
+      const next = window.prompt(
+        `Profile: "${PROFILE}"\nLeave as-is and click OK to force sync, or enter your SYNC_TOKEN (if configured on Cloudflare):`,
+        currentToken
+      );
+      if (next === null) return;
+      if (next.trim()) {
+        nativeSetItem.call(localStorage, TOKEN_KEY, next.trim());
+      } else {
+        nativeRemoveItem.call(localStorage, TOKEN_KEY);
+      }
+      await pullFromKV();
+    });
+    document.body.appendChild(statusBadge);
+  }
+
+  async function pushToKV(rawJson, useKeepalive = false) {
+    if (!rawJson) return;
+    updateBadge("KV: Saving...", "#38bdf8");
+    try {
+      const parsedState = JSON.parse(rawJson);
+      const body = JSON.stringify({ state: parsedState });
+      const res = await fetch(ENDPOINT, {
+        method: "PUT",
+        headers: getHeaders(),
+        body,
+        keepalive: useKeepalive && body.length < 60000,
+      });
+
+      if (res.status === 401) {
+        updateBadge("KV: Auth Required (Click)", "#f59e0b");
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const data = await res.json();
+      setMeta(data.updatedAt || Date.now(), rawJson);
+      pendingRaw = null;
+      updateBadge("KV: Synced", "#22c55e");
+    } catch (err) {
+      console.warn("[KV Sync] Push failed:", err);
+      updateBadge("KV: Offline (Local Saved)", "#f87171");
+    }
+  }
+
+  function schedulePush(rawJson) {
+    pendingRaw = rawJson;
+    updateBadge("KV: Pending...", "#38bdf8");
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => pushToKV(pendingRaw, false), 600);
+  }
+
+  // Intercept app writes to vocab_recall_trainer_v4
+  Storage.prototype.setItem = function (key, value) {
+    const prevValue = this === localStorage ? localStorage.getItem(key) : null;
+    nativeSetItem.call(this, key, value);
+
+    if (this === localStorage && key === STORAGE_KEY && !isHydrating) {
+      if (value === prevValue) return;
+      // Ignore automatic default-deck initialization on a fresh browser until KV check completes
+      if (!initialSyncComplete && !hadPreBootState) return;
+      schedulePush(String(value));
+    }
+  };
+
+  async function pullFromKV() {
+    updateBadge("KV: Syncing...", "#38bdf8");
+    try {
+      const res = await fetch(ENDPOINT, { method: "GET", headers: getHeaders() });
+      if (res.status === 401) {
+        initialSyncComplete = true;
+        updateBadge("KV: Auth Required (Click)", "#f59e0b");
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const data = await res.json();
+      const localRaw = localStorage.getItem(STORAGE_KEY);
+      const localMeta = getMeta();
+
+      // Case 1: KV volume is empty, push existing local progress up immediately
+      if (!data.state) {
+        initialSyncComplete = true;
+        if (localRaw) {
+          await pushToKV(localRaw, false);
+        } else {
+          updateBadge("KV: Ready", "#22c55e");
+        }
+        return;
+      }
+
+      const remoteRaw = JSON.stringify(data.state);
+      const remoteUpdated = data.updatedAt || 0;
+      const localUpdated = localMeta.updatedAt || 0;
+
+      // Case 2: Remote KV has newer data (or this browser had no prior synced state)
+      if (remoteRaw !== localRaw && (!hadPreBootState || remoteUpdated > localUpdated)) {
+        isHydrating = true;
+        nativeSetItem.call(localStorage, STORAGE_KEY, remoteRaw);
+        setMeta(remoteUpdated, remoteRaw);
+        isHydrating = false;
+        initialSyncComplete = true;
+        window.location.reload();
+        return;
+      }
+
+      // Case 3: Local has unpushed edits newer than KV
+      initialSyncComplete = true;
+      if (localRaw && remoteRaw !== localRaw && localUpdated > remoteUpdated) {
+        await pushToKV(localRaw, false);
+      } else {
+        setMeta(Math.max(remoteUpdated, localUpdated), localRaw || remoteRaw);
+        updateBadge("KV: Synced", "#22c55e");
+      }
+    } catch (err) {
+      initialSyncComplete = true;
+      console.warn("[KV Sync] Pull failed:", err);
+      updateBadge("KV: Offline (Local Mode)", "#f87171");
+    }
+  }
+
+  // Flush any debounced save when switching tabs or closing the window
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && pendingRaw) {
+      clearTimeout(saveTimer);
+      pushToKV(pendingRaw, true);
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    mountBadge();
+    pullFromKV();
+  });
+})();
+</script>
+  
 </head>
 <body>
 
