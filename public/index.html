@@ -238,12 +238,13 @@
       border-radius: var(--radius-md);
       padding: 4px;
       gap: 4px;
+      flex-wrap: wrap;
     }
 
     .nav-tab {
       border: none;
       background: transparent;
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 9px;
       font-size: 13px;
       font-weight: 600;
@@ -470,6 +471,16 @@
       background: #ffe4e6;
     }
 
+    .btn-emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+    }
+
+    .btn-emerald:hover {
+      background: #d1fae5;
+    }
+
     .btn-indigo-soft {
       background: var(--primary-soft);
       color: var(--primary);
@@ -566,6 +577,19 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    /* Practice Cold-Start Triage Callout */
+    .triage-callout {
+      padding: 13px 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #fffbeb 0%, #eef2ff 100%);
+      border: 1px solid var(--amber-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
 
     /* Drill Card */
@@ -1003,7 +1027,307 @@
       color: var(--text-muted);
     }
 
-    /* Word Tracker */
+    /* ==================== TRIAGE (OPTION A & B) ==================== */
+    .baseline-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .baseline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      transition: all 0.14s ease;
+    }
+
+    .baseline-pill:hover {
+      border-color: var(--text-muted);
+      color: var(--text);
+    }
+
+    .baseline-pill.active.b-1 {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+
+    .baseline-pill.active.b-2 {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .baseline-pill.active.b-3 {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .baseline-pill.active.b-4 {
+      background: var(--sky-soft);
+      border-color: var(--sky);
+      color: var(--sky);
+    }
+
+    .triage-sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+    }
+
+    .triage-cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .triage-cat-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--surface-soft);
+    }
+
+    .triage-cat-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .cat-quick-tiers {
+      display: inline-flex;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .cat-mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+
+    .cat-mini-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .triage-words-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .triage-word-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+      user-select: none;
+    }
+
+    .triage-word-chip:hover {
+      transform: translateY(-1px);
+    }
+
+    .triage-word-chip .t-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .triage-word-chip.t-1 {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+    .triage-word-chip.t-1 .t-num {
+      background: var(--rose);
+      color: #fff;
+    }
+
+    .triage-word-chip.t-2 {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .triage-word-chip.t-2 .t-num {
+      background: var(--amber);
+      color: #fff;
+    }
+
+    .triage-word-chip.t-3 {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: #065f46;
+    }
+    .triage-word-chip.t-3 .t-num {
+      background: #a7f3d0;
+      color: #065f46;
+    }
+
+    .triage-word-chip.t-4 {
+      background: var(--sky-soft);
+      border-color: var(--sky-border);
+      color: #0369a1;
+    }
+    .triage-word-chip.t-4 .t-num {
+      background: #bae6fd;
+      color: #0369a1;
+    }
+
+    /* Calm styling when untouched at baseline so tapped exceptions pop out */
+    .triage-word-chip.is-baseline {
+      opacity: 0.88;
+      border-style: solid;
+    }
+    .triage-word-chip.is-override {
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .triage-commit-bar {
+      position: sticky;
+      bottom: 14px;
+      z-index: 30;
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--primary-border);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Option B: Blind Rapid-Fire Card */
+    .blind-stage {
+      text-align: center;
+      padding: 18px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .blind-peek-box {
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .blind-cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .blind-rate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .blind-rate-btn {
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.1s ease, box-shadow 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .blind-rate-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .blind-rate-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .blind-rate-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .blind-rate-meta {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .blind-rate-btn.br-1:hover { background: var(--rose-soft); border-color: var(--rose); }
+    .blind-rate-btn.br-1 .blind-rate-top, .blind-rate-btn.br-1 .blind-rate-meta { color: var(--rose); }
+
+    .blind-rate-btn.br-2:hover { background: var(--amber-soft); border-color: var(--amber); }
+    .blind-rate-btn.br-2 .blind-rate-top, .blind-rate-btn.br-2 .blind-rate-meta { color: var(--amber); }
+
+    .blind-rate-btn.br-3:hover { background: var(--emerald-soft); border-color: var(--emerald); }
+    .blind-rate-btn.br-3 .blind-rate-top, .blind-rate-btn.br-3 .blind-rate-meta { color: var(--emerald); }
+
+    .blind-rate-btn.br-4:hover { background: var(--sky-soft); border-color: var(--sky); }
+    .blind-rate-btn.br-4 .blind-rate-top, .blind-rate-btn.br-4 .blind-rate-meta { color: var(--sky); }
+
+    /* Word Tracker & Inline 1-4 Rating Pills */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
@@ -1074,6 +1398,58 @@
       font-size: 11.5px;
       white-space: nowrap;
       color: var(--text-muted);
+    }
+
+    .tracker-rate-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      justify-content: flex-end;
+    }
+
+    .rate-pill-btn {
+      width: 27px;
+      height: 27px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+
+    .rate-pill-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--text-muted);
+      color: var(--text);
+    }
+
+    .rate-pill-btn.active-1 {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+
+    .rate-pill-btn.active-2 {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .rate-pill-btn.active-3 {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .rate-pill-btn.active-4 {
+      background: var(--sky-soft);
+      border-color: var(--sky);
+      color: var(--sky);
     }
 
     /* JSON Lists Manager */
@@ -1161,7 +1537,7 @@
     @media (max-width: 640px) {
       .card-pad { padding: 16px; }
       .nav-tabs { width: 100%; justify-content: space-between; }
-      .nav-tab { flex: 1; justify-content: center; padding: 8px 6px; font-size: 12px; }
+      .nav-tab { flex: 1 1 auto; justify-content: center; padding: 7px 6px; font-size: 12px; }
     }
   </style>
 
@@ -1356,6 +1732,10 @@
           <span>Practice</span>
           <span id="nav-due-count" class="badge-pill badge-indigo hidden">0 due</span>
         </button>
+        <button type="button" class="nav-tab" data-tab="triage">
+          <span>Triage</span>
+          <span id="nav-unseen-count" class="badge-pill badge-amber hidden">0 new</span>
+        </button>
         <button type="button" class="nav-tab" data-tab="tracker">
           <span>Word Tracker</span>
           <span id="nav-missed-count" class="badge-pill badge-rose hidden">0</span>
@@ -1416,6 +1796,22 @@
             <span style="font-size:11px; color:var(--text-muted); margin-left:auto;">Click <strong>Solo</strong> on any category to drill it alone.</span>
           </div>
           <div id="cat-selector-grid" class="cat-grid"></div>
+        </div>
+      </div>
+
+      <!-- Cold-Start Pre-Rating Callout (Scoped to Selected Categories) -->
+      <div id="practice-triage-banner" class="triage-callout hidden">
+        <div style="min-width:0; flex:1 1 260px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="badge-pill badge-amber">COLD-START TRIAGE</span>
+            <span id="practice-unseen-title" style="font-size:14px; font-weight:800;">Rate Unseen Words (0 left)</span>
+          </div>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-top:3px;">Pre-seed FSRS-6 so familiar words graduate straight to review (and act as Step 1 cues) while unknown words surface first.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <button id="btn-banner-bulk" type="button" class="btn btn-primary btn-sm">Bulk Sheet Scan</button>
+          <button id="btn-banner-blind" type="button" class="btn btn-secondary btn-sm">Blind 1–4 Sprint</button>
+          <button id="btn-banner-dismiss" type="button" class="link-btn" style="color:var(--text-muted);">Dismiss</button>
         </div>
       </div>
 
@@ -1522,7 +1918,163 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: WORD TRACKER ==================== -->
+    <!-- ==================== TAB 2: PRE-RATE / TRIAGE ==================== -->
+    <section id="tab-triage" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <!-- Mode Toggle & Scope Controls -->
+      <div class="card card-pad" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="controls-row">
+          <div class="segmented" role="group" aria-label="Triage workflow mode">
+            <button id="btn-triage-mode-bulk" type="button" class="seg-btn active">Option A: Bulk Category Sheet</button>
+            <button id="btn-triage-mode-blind" type="button" class="seg-btn">Option B: Blind 1–4 Rapid-Fire</button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <select id="triage-scope-select" class="select-input" style="padding:7px 11px; font-size:13px;">
+              <option value="__selected__">Scope: Drawer Selected Categories</option>
+              <option value="__all__">Scope: All Active Categories</option>
+            </select>
+            <select id="triage-filter-select" class="select-input" style="padding:7px 11px; font-size:13px;">
+              <option value="unseen">Target: Unseen Words Only</option>
+              <option value="all">Target: All Words (Re-Rate)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--text-muted); padding-top:10px; border-top:1px solid var(--surface-soft);">
+          <span id="triage-scope-summary">Loading scope...</span>
+          <span><strong>1</strong> Unknown (Due now, Step 0) &nbsp;·&nbsp; <strong>2</strong> Shaky (Due now, Step 1) &nbsp;·&nbsp; <strong>3</strong> Know (~3d) &nbsp;·&nbsp; <strong>4</strong> Mastered (~8.3d)</span>
+        </div>
+      </div>
+
+      <!-- OPTION A: BULK CATEGORY SHEET -->
+      <div id="triage-bulk-view" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card card-pad" style="padding:16px 20px;">
+          <div class="controls-row">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+              <span style="font-size:13px; font-weight:800;">Default Baseline:</span>
+              <div id="bulk-baseline-group" class="baseline-group">
+                <button type="button" class="baseline-pill b-1" data-tier="1">1 · Unknown</button>
+                <button type="button" class="baseline-pill b-2" data-tier="2">2 · Shaky</button>
+                <button type="button" class="baseline-pill b-3 active" data-tier="3">3 · Know (~3d)</button>
+                <button type="button" class="baseline-pill b-4" data-tier="4">4 · Mastered (~8.3d)</button>
+              </div>
+            </div>
+            <button id="btn-bulk-reset-taps" type="button" class="btn btn-secondary btn-sm">Reset Manual Taps</button>
+          </div>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:8px;">
+            Scan each category card and tap only the exceptions: from <strong>3 · Know</strong>, tap once for <strong style="color:var(--rose);">1 · Unknown</strong> (red), twice for <strong style="color:var(--amber);">2 · Shaky</strong> (amber), or 3× for <strong style="color:var(--sky);">4 · Mastered</strong>. Use <code>1–4</code> on a card header to set an entire category.
+          </p>
+        </div>
+
+        <div id="triage-bulk-empty" class="card card-pad hidden" style="text-align:center; padding:34px 16px;">
+          <div style="font-size:16px; font-weight:800; margin-bottom:6px;">No unseen words left in this scope!</div>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">All words in your current category scope already have FSRS-6 schedules.</p>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
+            <button id="btn-bulk-go-practice" type="button" class="btn btn-primary">Start FSRS Practice →</button>
+            <button id="btn-bulk-show-all" type="button" class="btn btn-secondary">Show All Words to Re-Rate</button>
+          </div>
+        </div>
+
+        <div id="triage-sheet-grid" class="triage-sheet-grid"></div>
+
+        <div id="triage-commit-bar" class="triage-commit-bar">
+          <div id="bulk-tally-summary" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12.5px; font-weight:700;"></div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <button id="btn-bulk-seed" type="button" class="btn btn-secondary">Seed FSRS</button>
+            <button id="btn-bulk-seed-practice" type="button" class="btn btn-primary">Seed FSRS &amp; Practice →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OPTION B: BLIND 1-4 RAPID-FIRE -->
+      <div id="triage-blind-view" class="hidden">
+        <div class="card card-pad">
+          <div id="blind-empty" class="hidden" style="text-align:center; padding:32px 14px;">
+            <div style="font-size:18px; font-weight:800; margin-bottom:6px;">Blind Triage Queue Complete!</div>
+            <p id="blind-session-summary" style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Every word in your current scope has been seeded into FSRS-6.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
+              <button id="btn-blind-go-practice" type="button" class="btn btn-primary">Start FSRS Practice →</button>
+              <button id="btn-blind-retriage-all" type="button" class="btn btn-secondary">Re-Triage All Words in Scope</button>
+            </div>
+          </div>
+
+          <div id="blind-card-area">
+            <div class="progress-header">
+              <span id="blind-progress-label">0 rated · 0 left</span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button id="btn-blind-undo" type="button" class="link-btn" disabled style="opacity:0.45;">↩ Undo Last (Z)</button>
+                <button id="btn-blind-skip" type="button" class="link-btn">Skip (S) →</button>
+                <button id="btn-blind-reshuffle" type="button" class="link-btn" style="color:var(--text-muted);">Shuffle</button>
+                <span id="blind-pct-label" style="color:var(--primary);">0%</span>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div id="blind-progress-fill" class="progress-fill" style="width:0%;"></div>
+            </div>
+
+            <div class="blind-stage">
+              <div class="prompt-badges" style="justify-content:center; margin-bottom:2px;">
+                <span class="badge-pill badge-indigo">BLIND RAPID-FIRE</span>
+                <span id="blind-antonym-badge" class="badge-pill badge-amber hidden">X ANTONYM ENTRY</span>
+                <span id="blind-deck-badge" class="badge-pill badge-slate hidden"></span>
+              </div>
+
+              <h2 id="blind-word-title" class="prompt-title"></h2>
+
+              <div class="blind-peek-box">
+                <button id="btn-blind-peek" type="button" class="btn btn-secondary btn-sm">Peek Category (Space / P)</button>
+                <div id="blind-cat-reveal" class="blind-cat-pill hidden"></div>
+              </div>
+            </div>
+
+            <div class="blind-rate-grid">
+              <button type="button" class="blind-rate-btn br-1" data-blind-tier="1">
+                <div class="blind-rate-top">
+                  <span>1 · Unknown</span>
+                  <kbd>1</kbd>
+                </div>
+                <div class="blind-rate-desc">Don't know meaning or category</div>
+                <div class="blind-rate-meta">Due now · Step 0 (S 0.21d)</div>
+              </button>
+
+              <button type="button" class="blind-rate-btn br-2" data-blind-tier="2">
+                <div class="blind-rate-top">
+                  <span>2 · Shaky</span>
+                  <kbd>2</kbd>
+                </div>
+                <div class="blind-rate-desc">Recognize passively; shaky recall</div>
+                <div class="blind-rate-meta">Due now · Step 1 (S 1.29d)</div>
+              </button>
+
+              <button type="button" class="blind-rate-btn br-3" data-blind-tier="3">
+                <div class="blind-rate-top">
+                  <span>3 · Know</span>
+                  <kbd>3</kbd>
+                </div>
+                <div class="blind-rate-desc">Know meaning; could likely recall</div>
+                <div class="blind-rate-meta">Review in ~3d (S 3.0d)</div>
+              </button>
+
+              <button type="button" class="blind-rate-btn br-4" data-blind-tier="4">
+                <div class="blind-rate-top">
+                  <span>4 · Mastered</span>
+                  <kbd>4</kbd>
+                </div>
+                <div class="blind-rate-desc">Obvious everyday vocabulary</div>
+                <div class="blind-rate-meta">Review in ~8.3d (S 8.3d)</div>
+              </button>
+            </div>
+
+            <div class="shortcuts-bar">
+              <div><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> Rate &amp; Instant Advance &nbsp;·&nbsp; <kbd>Space</kbd>/<kbd>P</kbd> Peek Category &nbsp;·&nbsp; <kbd>Z</kbd>/<kbd>⌫</kbd> Undo &nbsp;·&nbsp; <kbd>S</kbd>/<kbd>→</kbd> Skip</div>
+              <div>Saves continuously after every rating</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: WORD TRACKER ==================== -->
     <section id="tab-tracker" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
       <div class="stats-grid">
         <div class="stat-card">
@@ -1556,6 +2108,7 @@
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <button id="btn-drill-due" type="button" class="btn btn-primary">Drill Due Categories (FSRS) →</button>
             <button id="btn-drill-missed" type="button" class="btn btn-secondary">Drill Categories with Missed Words →</button>
+            <button id="btn-tracker-triage" type="button" class="btn btn-amber">Pre-Rate / Triage →</button>
           </div>
 
           <div style="display:flex; align-items:center; gap:8px;">
@@ -1602,7 +2155,7 @@
                 <th>FSRS Memory (R · S · D)</th>
                 <th>Next Due</th>
                 <th>Tally (✓ / ✗)</th>
-                <th style="text-align:right;">Toggle Status</th>
+                <th style="text-align:right;" title="1: Unknown (Due now, Step 0) · 2: Shaky (Due now, Step 1) · 3: Know (~3d) · 4: Mastered (~8.3d)">Rate (1–4)</th>
               </tr>
             </thead>
             <tbody id="tracker-tbody"></tbody>
@@ -1614,13 +2167,13 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: JSON LISTS ==================== -->
+    <!-- ==================== TAB 4: JSON LISTS ==================== -->
     <section id="tab-lists" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
       <div class="card card-pad">
         <div class="controls-row" style="margin-bottom:14px;">
           <div>
             <h2 style="font-size:17px; font-weight:800;">Saved JSON Word Lists</h2>
-            <p style="font-size:12px; color:var(--text-muted);">Check multiple lists to combine them into one study pool. Rename or remove any list inline.</p>
+            <p style="font-size:12px; color:var(--text-muted);">Check multiple lists to combine them into one study pool. Rename, pre-rate, or remove any list inline.</p>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <button id="btn-download-active" type="button" class="btn btn-secondary btn-sm">Download Active JSON</button>
@@ -1732,7 +2285,7 @@
       }, null, 2);
 
       // =======================================================================
-      // 2. FSRS-6 ENGINE & SCHEDULING MATH
+      // 2. FSRS-6 ENGINE, SCHEDULING MATH & 4-TIER TRIAGE SEEDING
       // =======================================================================
       function clamp(val, min, max) {
         return Math.min(max, Math.max(min, val));
@@ -1782,7 +2335,8 @@
           lastReview: 0,
           reps: 0,
           lapses: 0,
-          lastWasPrompt: false
+          lastWasPrompt: false,
+          triageTier: 0
         };
       }
 
@@ -1794,6 +2348,79 @@
       function isWordLearnedNotDue(st, now) {
         if (!st) return false;
         return st.status === 'recalled' && st.fsrsState !== 'new' && st.due > now;
+      }
+
+      /**
+       * 4-Tier Cold-Start Triage & Inline Re-Rating Seeder:
+       * 1 (Unknown): learning Step 0, S = w[0] (~0.21d), D ~ 6.4, due immediately
+       * 2 (Shaky):   learning Step 1, S = w[1] (~1.29d), D ~ 5.1, due immediately (queued behind Step 0)
+       * 3 (Know):    review graduated, S = 3.0d, D ~ 2.1, due in ~3 days
+       * 4 (Mastered):review graduated, S = w[3] (~8.3d), D = 1.0, due in ~8.3 days
+       */
+      function createSeededTriageStat(prev, tier, now) {
+        const cur = Object.assign(createEmptyWordStat(), prev || {});
+        const t = Number(tier);
+
+        if (t === 1) {
+          cur.fsrsState = 'learning';
+          cur.step = 0;
+          cur.stability = FSRS_W[0];
+          cur.difficulty = fsrsInitDifficulty(1);
+          cur.due = now;
+          cur.lastReview = now;
+          cur.status = 'missed';
+          cur.triageTier = 1;
+          return cur;
+        }
+
+        if (t === 2) {
+          cur.fsrsState = 'learning';
+          cur.step = 1;
+          cur.stability = FSRS_W[1];
+          cur.difficulty = fsrsInitDifficulty(2);
+          cur.due = now;
+          cur.lastReview = now;
+          cur.status = 'missed';
+          cur.triageTier = 2;
+          return cur;
+        }
+
+        if (t === 3) {
+          const s = 3.0;
+          const ivl = fsrsNextIntervalDays(s);
+          cur.fsrsState = 'review';
+          cur.step = 0;
+          cur.stability = s;
+          cur.difficulty = fsrsInitDifficulty(3);
+          cur.lastReview = now;
+          cur.due = now + Math.round(ivl * DAY_MS);
+          cur.reps = Math.max(1, cur.reps || 0);
+          cur.status = 'recalled';
+          cur.triageTier = 3;
+          return cur;
+        }
+
+        const s = FSRS_W[3];
+        const ivl = fsrsNextIntervalDays(s);
+        cur.fsrsState = 'review';
+        cur.step = 0;
+        cur.stability = s;
+        cur.difficulty = fsrsInitDifficulty(4);
+        cur.lastReview = now;
+        cur.due = now + Math.round(ivl * DAY_MS);
+        cur.reps = Math.max(1, cur.reps || 0);
+        cur.status = 'recalled';
+        cur.triageTier = 4;
+        return cur;
+      }
+
+      function inferEffectiveTier(st) {
+        if (!st || st.fsrsState === 'new') return 0;
+        if ([1, 2, 3, 4].includes(st.triageTier)) return st.triageTier;
+        if (st.fsrsState === 'learning' || st.fsrsState === 'relearning' || st.status === 'missed') {
+          return (st.step === 0 || st.stability < 0.8) ? 1 : 2;
+        }
+        return st.stability >= 7.5 ? 4 : 3;
       }
 
       /**
@@ -1818,6 +2445,8 @@
           }
           return cur;
         }
+
+        cur.triageTier = 0;
 
         // 1. First encounter ('new')
         if (cur.fsrsState === 'new' || cur.stability <= 0) {
@@ -2056,6 +2685,19 @@
         popoverOpen: false,
         renamingDeckId: null,
         deletingDeckId: null,
+        bannerDismissed: false,
+        triageDirty: false,
+
+        // Triage state (Option A: Bulk Sheet & Option B: Blind Rapid-Fire)
+        triageMode: 'bulk',         // 'bulk' | 'blind'
+        triageScope: '__selected__',// '__selected__' | '__all__' | specific catKey
+        triageFilter: 'unseen',     // 'unseen' | 'all'
+        bulkBaseline: 3,            // 1 | 2 | 3 | 4
+        bulkOverrides: new Map(),   // wordKey -> 1 | 2 | 3 | 4
+        blindQueue: [],             // Array of { deckId, deckName, catKey, catName, rawWord }
+        blindHistory: [],           // Array of { entry, prevStat }
+        blindPeeked: false,
+        blindSessionCounts: { 1: 0, 2: 0, 3: 0, 4: 0 },
 
         // Current round state
         roundType: 'word',    // 'word' | 'category'
@@ -2106,6 +2748,7 @@
         const recalled = Number.isFinite(s.recalled) && s.recalled >= 0 ? s.recalled : 0;
         const missed = Number.isFinite(s.missed) && s.missed >= 0 ? s.missed : 0;
         const status = s.status === 'recalled' || s.status === 'missed' ? s.status : 'unseen';
+        const triageTier = [1, 2, 3, 4].includes(s.triageTier) ? s.triageTier : 0;
 
         const validFsrsStates = ['new', 'learning', 'relearning', 'review'];
         const hasFsrs =
@@ -2127,6 +2770,7 @@
             reps: Number.isFinite(s.reps) ? s.reps : recalled,
             lapses: Number.isFinite(s.lapses) ? s.lapses : missed,
             lastWasPrompt: Boolean(s.lastWasPrompt),
+            triageTier,
             _migrated: false
           };
         }
@@ -2149,6 +2793,7 @@
             reps: Math.max(1, recalled),
             lapses: missed,
             lastWasPrompt: false,
+            triageTier: 0,
             _migrated: true
           };
         }
@@ -2167,6 +2812,7 @@
             reps: recalled,
             lapses: Math.max(1, missed),
             lastWasPrompt: false,
+            triageTier: 0,
             _migrated: true
           };
         }
@@ -2308,6 +2954,7 @@
       function summarizeCategoryFsrs(cat, now) {
         let dueCount = 0;
         let urgentStepCount = 0;
+        let step0DueCount = 0;
         let missedCount = 0;
         let unseenCount = 0;
         let seenCount = 0;
@@ -2333,6 +2980,7 @@
             dueCount++;
             if (st.fsrsState === 'learning' || st.fsrsState === 'relearning') {
               urgentStepCount++;
+              if (st.step === 0) step0DueCount++;
             }
           }
         });
@@ -2341,6 +2989,7 @@
         return {
           dueCount,
           urgentStepCount,
+          step0DueCount,
           missedCount,
           unseenCount,
           seenCount,
@@ -2366,15 +3015,14 @@
           metrics: summarizeCategoryFsrs(cat, now)
         }));
 
-        // Tier 1: Categories with words due right now (prioritizing overdue intraday steps + due count + low R)
+        // Tier 1: Categories with words due right now (Step 0 Unknown/lapsed > Step 1 Shaky > review due)
         const dueCats = scored.filter(x => x.metrics.dueCount > 0);
         if (dueCats.length > 0) {
           dueCats.sort((a, b) => {
-            const scoreA = a.metrics.urgentStepCount * 3 + a.metrics.dueCount * 1.5 + (1 - a.metrics.minR) * 2;
-            const scoreB = b.metrics.urgentStepCount * 3 + b.metrics.dueCount * 1.5 + (1 - b.metrics.minR) * 2;
+            const scoreA = a.metrics.step0DueCount * 2.5 + a.metrics.urgentStepCount * 3 + a.metrics.dueCount * 1.5 + (1 - a.metrics.minR) * 2;
+            const scoreB = b.metrics.step0DueCount * 2.5 + b.metrics.urgentStepCount * 3 + b.metrics.dueCount * 1.5 + (1 - b.metrics.minR) * 2;
             return scoreB - scoreA;
           });
-          // Pick from top-2 closeness if tied, or top priority
           const topScore = dueCats[0];
           ui.queueReason = `FSRS Due (${topScore.metrics.dueCount} due)`;
           return topScore.cat;
@@ -2383,7 +3031,6 @@
         // Tier 2: Categories containing unseen ('new') words
         const newCats = scored.filter(x => x.metrics.unseenCount > 0);
         if (newCats.length > 0) {
-          // Prefer categories that already have partial progress or random among new
           const pick = newCats[Math.floor(Math.random() * newCats.length)];
           ui.queueReason = `FSRS New (${pick.metrics.unseenCount} unseen)`;
           return pick.cat;
@@ -2408,17 +3055,20 @@
        * Smart Step 1 Prompt Selection:
        * - In Instructor Mix: pick a learned, non-due word (avoiding consecutive prompt repeats)
        *   so due and weak words remain hidden for active recall in Step 2.
-       * - In Word -> Category Only: prioritize due or unseen words directly since Step 1 IS the full test.
+       * - In Word -> Category Only: prioritize Step 0 Unknown/lapsed due words first, then Step 1 Shaky/due words.
        */
       function selectPromptWordForCategory(chosenCat, targetItems, now) {
         if (targetItems.length === 0) return null;
 
         const annotated = targetItems.map(item => {
           const st = getWordStat(chosenCat.deckId, chosenCat.catName, item.raw);
+          const due = isWordDueNow(st, now);
+          const isStep0Due = due && (st.fsrsState === 'learning' || st.fsrsState === 'relearning') && st.step === 0;
           return {
             item,
             st,
-            isDue: isWordDueNow(st, now),
+            isDue: due,
+            isStep0Due,
             isNew: st.fsrsState === 'new',
             isStableNotDue: isWordLearnedNotDue(st, now),
             wasPrompt: Boolean(st.lastWasPrompt)
@@ -2428,8 +3078,12 @@
         const pickRandom = arr => arr[Math.floor(Math.random() * arr.length)].item;
 
         if (ui.mode === 'wordOnly' && store.fsrsQueueEnabled) {
+          const t0 = annotated.filter(x => x.isStep0Due && !x.wasPrompt);
+          if (t0.length) return pickRandom(t0);
           const t1 = annotated.filter(x => x.isDue && !x.wasPrompt);
           if (t1.length) return pickRandom(t1);
+          const t0b = annotated.filter(x => x.isStep0Due);
+          if (t0b.length) return pickRandom(t0b);
           const t2 = annotated.filter(x => x.isDue);
           if (t2.length) return pickRandom(t2);
           const t3 = annotated.filter(x => x.isNew && !x.wasPrompt);
@@ -2449,8 +3103,11 @@
         const tier3 = annotated.filter(x => !x.isDue && !x.wasPrompt);
         if (tier3.length) return pickRandom(tier3);
 
-        const tier4 = annotated.filter(x => !x.wasPrompt);
+        const tier4 = annotated.filter(x => !x.isStep0Due && !x.wasPrompt);
         if (tier4.length) return pickRandom(tier4);
+
+        const tier5 = annotated.filter(x => !x.wasPrompt);
+        if (tier5.length) return pickRandom(tier5);
 
         return pickRandom(annotated);
       }
@@ -2529,6 +3186,17 @@
           }
         }
         return null;
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
       }
 
       function escapeHtml(str) {
@@ -2665,12 +3333,18 @@
         let missedCount = 0;
         let activeDueCount = 0;
         let selectedDueCount = 0;
+        let activeUnseenCount = 0;
+        let selectedUnseenCount = 0;
 
         pool.forEach(cat => {
           const catIsSel = selSet.has(cat.catKey);
           cat.words.forEach(w => {
             const st = store.wordStats[makeWordKey(cat.deckId, cat.catName, w)];
-            if (!st) return;
+            if (!st || st.fsrsState === 'new') {
+              activeUnseenCount++;
+              if (catIsSel) selectedUnseenCount++;
+              return;
+            }
             if (st.status === 'missed') missedCount++;
             if (isWordDueNow(st, now)) {
               activeDueCount++;
@@ -2696,6 +3370,28 @@
             navDueBadge.classList.remove('hidden');
           } else {
             navDueBadge.classList.add('hidden');
+          }
+        }
+
+        const navUnseenBadge = document.getElementById('nav-unseen-count');
+        if (navUnseenBadge) {
+          if (activeUnseenCount > 0) {
+            navUnseenBadge.textContent = `${activeUnseenCount} new`;
+            navUnseenBadge.classList.remove('hidden');
+          } else {
+            navUnseenBadge.classList.add('hidden');
+          }
+        }
+
+        // Practice Cold-Start Triage Banner (scoped to selected categories)
+        const banner = document.getElementById('practice-triage-banner');
+        const bannerTitle = document.getElementById('practice-unseen-title');
+        if (banner && bannerTitle) {
+          if (selectedUnseenCount > 0 && !ui.bannerDismissed) {
+            bannerTitle.textContent = `Rate Unseen Words (${selectedUnseenCount} left in selected categories)`;
+            banner.classList.remove('hidden');
+          } else {
+            banner.classList.add('hidden');
           }
         }
 
@@ -2750,6 +3446,7 @@
         }
         store.activeDeckIds = Array.from(set);
         store.selectedCatKeys = getActivePool().map(p => p.catKey);
+        ui.bannerDismissed = false;
         saveState();
         renderAll(true);
       }
@@ -2757,25 +3454,45 @@
       function switchTab(tabName) {
         if (ui.activeTab === 'practice' && tabName !== 'practice') {
           commitPendingRound();
+          stopTimer();
         }
         ui.activeTab = tabName;
         document.querySelectorAll('.nav-tab').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.tab === tabName);
         });
         document.getElementById('tab-practice').classList.toggle('hidden', tabName !== 'practice');
+        document.getElementById('tab-triage').classList.toggle('hidden', tabName !== 'triage');
         document.getElementById('tab-tracker').classList.toggle('hidden', tabName !== 'tracker');
         document.getElementById('tab-lists').classList.toggle('hidden', tabName !== 'lists');
 
         renderHeader();
+        if (tabName === 'triage') renderTriageTab(true);
         if (tabName === 'tracker') renderTrackerTab();
         if (tabName === 'lists') renderListsTab();
         if (tabName === 'practice') {
           renderCategoryDrawer();
+          if (ui.triageDirty && ui.phase !== 'complete' && (ui.phase === 'identify' || ui.recalledSet.size === 0)) {
+            ui.triageDirty = false;
+            startNewRound();
+            return;
+          }
           if (ui.phase === 'recall') {
+            startTimer();
             const inp = document.getElementById('recall-input');
             if (inp && !inp.disabled) setTimeout(() => inp.focus(), 20);
           }
         }
+      }
+
+      function openTriageWithMode(mode, scopeOverride) {
+        ui.triageMode = mode === 'blind' ? 'blind' : 'bulk';
+        if (scopeOverride) {
+          ui.triageScope = scopeOverride;
+        } else {
+          ui.triageScope = '__selected__';
+        }
+        ui.triageFilter = 'unseen';
+        switchTab('triage');
       }
 
       // =======================================================================
@@ -2806,6 +3523,9 @@
           }
           if (m.missedCount > 0) {
             metaParts.push(`<span style="color:var(--rose); font-weight:700;">${m.missedCount} missed</span>`);
+          }
+          if (m.unseenCount > 0) {
+            metaParts.push(`<span style="color:var(--amber); font-weight:700;">${m.unseenCount} new</span>`);
           }
           if (m.avgR !== null) {
             metaParts.push(`R ${Math.round(m.avgR * 100)}%`);
@@ -2911,6 +3631,7 @@
         // Commit any completed round awaiting delayed commit before advancing
         commitPendingRound();
         stopTimer();
+        ui.triageDirty = false;
 
         const now = Date.now();
         const selectedPool = getSelectedPool();
@@ -3128,8 +3849,10 @@
         updateRecallProgress();
         renderActiveRecallChips();
         renderHintTray();
-        startTimer();
-        setTimeout(() => inp.focus(), 20);
+        if (ui.activeTab === 'practice') {
+          startTimer();
+          setTimeout(() => inp.focus(), 20);
+        }
       }
 
       function updateRecallProgress() {
@@ -3377,7 +4100,436 @@
       }
 
       // =======================================================================
-      // 8. WORD TRACKER TAB (WITH LIVE FSRS-6 METRICS)
+      // 8. PRE-RATE / TRIAGE ENGINE (OPTION A: BULK SHEET & OPTION B: BLIND 1-4)
+      // =======================================================================
+      function getTriageScopedCategories() {
+        const pool = getActivePool();
+        if (ui.triageScope === '__all__') return pool;
+        if (ui.triageScope === '__selected__') {
+          const sel = getSelectedPool();
+          return sel.length > 0 ? sel : pool;
+        }
+        const single = pool.filter(c => c.catKey === ui.triageScope);
+        if (single.length > 0) return single;
+        ui.triageScope = '__selected__';
+        const fallback = getSelectedPool();
+        return fallback.length > 0 ? fallback : pool;
+      }
+
+      function populateTriageScopeDropdown() {
+        const sel = document.getElementById('triage-scope-select');
+        if (!sel) return;
+        const pool = getActivePool();
+        const selCount = getSelectedPool().length;
+        const multiDeck = getActiveDecks().length > 1;
+        const prev = ui.triageScope;
+
+        sel.innerHTML = '';
+        const optSelected = document.createElement('option');
+        optSelected.value = '__selected__';
+        optSelected.textContent = `Scope: Drawer Selected (${selCount}/${pool.length} cats)`;
+        sel.appendChild(optSelected);
+
+        const optAll = document.createElement('option');
+        optAll.value = '__all__';
+        optAll.textContent = `Scope: All Active Categories (${pool.length})`;
+        sel.appendChild(optAll);
+
+        pool.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.catKey;
+          opt.textContent = multiDeck ? `Category: ${c.catName} (${c.deckName})` : `Category: ${c.catName}`;
+          sel.appendChild(opt);
+        });
+
+        if (Array.from(sel.options).some(o => o.value === prev)) {
+          sel.value = prev;
+        } else {
+          ui.triageScope = '__selected__';
+          sel.value = '__selected__';
+        }
+      }
+
+      function getBulkCycleOrder(baseline) {
+        if (baseline === 4) return [4, 1, 2, 3];
+        if (baseline === 2) return [2, 1, 3, 4];
+        if (baseline === 1) return [1, 2, 3, 4];
+        return [3, 1, 2, 4]; // From 3 (Know): 1st tap -> 1 Unknown, 2nd tap -> 2 Shaky, 3rd tap -> 4 Mastered, 4th -> 3 Know
+      }
+
+      function getDraftTierForBulkWord(wordKey, st) {
+        if (ui.bulkOverrides.has(wordKey)) {
+          return ui.bulkOverrides.get(wordKey);
+        }
+        if (ui.triageFilter === 'all' && st && st.fsrsState !== 'new') {
+          const inferred = inferEffectiveTier(st);
+          if (inferred >= 1 && inferred <= 4) return inferred;
+        }
+        return ui.bulkBaseline;
+      }
+
+      function getBulkTargetEntries() {
+        const cats = getTriageScopedCategories();
+        const entries = [];
+        cats.forEach(cat => {
+          cat.words.forEach(rawWord => {
+            const wordKey = makeWordKey(cat.deckId, cat.catName, rawWord);
+            const st = store.wordStats[wordKey] || createEmptyWordStat();
+            if (ui.triageFilter === 'unseen' && st.fsrsState !== 'new') return;
+            entries.push({ cat, rawWord, wordKey, st });
+          });
+        });
+        return entries;
+      }
+
+      function renderTriageScopeSummary() {
+        const cats = getTriageScopedCategories();
+        let totalWords = 0;
+        let unseenWords = 0;
+        cats.forEach(cat => {
+          cat.words.forEach(w => {
+            totalWords++;
+            const st = store.wordStats[makeWordKey(cat.deckId, cat.catName, w)];
+            if (!st || st.fsrsState === 'new') unseenWords++;
+          });
+        });
+        const ratedWords = totalWords - unseenWords;
+        const summaryEl = document.getElementById('triage-scope-summary');
+        if (summaryEl) {
+          summaryEl.textContent = `${cats.length} categor${cats.length === 1 ? 'y' : 'ies'} in scope · ${unseenWords} unseen · ${ratedWords} already rated`;
+        }
+      }
+
+      function renderBulkTriageView() {
+        const cats = getTriageScopedCategories();
+        const multiDeck = getActiveDecks().length > 1;
+        const grid = document.getElementById('triage-sheet-grid');
+        const emptyCard = document.getElementById('triage-bulk-empty');
+        const commitBar = document.getElementById('triage-commit-bar');
+
+        document.querySelectorAll('#bulk-baseline-group .baseline-pill').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.tier) === ui.bulkBaseline);
+        });
+
+        grid.innerHTML = '';
+        const tallies = { 1: 0, 2: 0, 3: 0, 4: 0 };
+        let totalTargets = 0;
+
+        cats.forEach(cat => {
+          const visibleWords = [];
+          let skippedRated = 0;
+
+          cat.words.forEach(rawWord => {
+            const wordKey = makeWordKey(cat.deckId, cat.catName, rawWord);
+            const st = store.wordStats[wordKey] || createEmptyWordStat();
+            if (ui.triageFilter === 'unseen' && st.fsrsState !== 'new') {
+              skippedRated++;
+              return;
+            }
+            visibleWords.push({ rawWord, wordKey, st });
+          });
+
+          if (visibleWords.length === 0) return;
+
+          const card = document.createElement('div');
+          card.className = 'triage-cat-card';
+
+          const head = document.createElement('div');
+          head.className = 'triage-cat-head';
+
+          const metaSub = [];
+          metaSub.push(`${visibleWords.length} word${visibleWords.length === 1 ? '' : 's'}`);
+          if (skippedRated > 0) metaSub.push(`${skippedRated} rated hidden`);
+          if (multiDeck) metaSub.push(escapeHtml(cat.deckName));
+
+          const left = document.createElement('div');
+          left.style.minWidth = '0';
+          left.innerHTML = `
+            <div class="triage-cat-title">${escapeHtml(cat.catName)}</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${metaSub.join(' · ')}</div>
+          `;
+
+          const quickGroup = document.createElement('div');
+          quickGroup.className = 'cat-quick-tiers';
+          [1, 2, 3, 4].forEach(t => {
+            const qBtn = document.createElement('button');
+            qBtn.type = 'button';
+            qBtn.className = 'cat-mini-btn';
+            qBtn.textContent = String(t);
+            qBtn.title = `Set all visible words in ${cat.catName} to Tier ${t}`;
+            qBtn.addEventListener('click', () => {
+              visibleWords.forEach(({ wordKey }) => {
+                if (t === ui.bulkBaseline && ui.triageFilter === 'unseen') {
+                  ui.bulkOverrides.delete(wordKey);
+                } else {
+                  ui.bulkOverrides.set(wordKey, t);
+                }
+              });
+              renderBulkTriageView();
+            });
+            quickGroup.appendChild(qBtn);
+          });
+
+          head.appendChild(left);
+          head.appendChild(quickGroup);
+          card.appendChild(head);
+
+          const wordsWrap = document.createElement('div');
+          wordsWrap.className = 'triage-words-wrap';
+
+          visibleWords.forEach(({ rawWord, wordKey, st }) => {
+            totalTargets++;
+            const parsed = parseWordItem(rawWord);
+            const tier = getDraftTierForBulkWord(wordKey, st);
+            tallies[tier] = (tallies[tier] || 0) + 1;
+
+            const isOverride = ui.bulkOverrides.has(wordKey);
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = `triage-word-chip t-${tier} ${isOverride ? 'is-override' : 'is-baseline'}`;
+            chip.innerHTML = `
+              ${parsed.isAntonym ? '<span class="x-tag">X</span>' : ''}
+              <span>${escapeHtml(parsed.display)}</span>
+              <span class="t-num">${tier}</span>
+            `;
+
+            chip.addEventListener('click', () => {
+              const curTier = getDraftTierForBulkWord(wordKey, st);
+              const order = getBulkCycleOrder(ui.bulkBaseline);
+              const idx = order.indexOf(curTier);
+              const nextTier = order[(idx + 1) % order.length];
+              if (nextTier === ui.bulkBaseline && (ui.triageFilter === 'unseen' || st.fsrsState === 'new')) {
+                ui.bulkOverrides.delete(wordKey);
+              } else {
+                ui.bulkOverrides.set(wordKey, nextTier);
+              }
+              renderBulkTriageView();
+            });
+
+            wordsWrap.appendChild(chip);
+          });
+
+          card.appendChild(wordsWrap);
+          grid.appendChild(card);
+        });
+
+        if (totalTargets === 0) {
+          emptyCard.classList.remove('hidden');
+          grid.classList.add('hidden');
+          commitBar.classList.add('hidden');
+          return;
+        }
+
+        emptyCard.classList.add('hidden');
+        grid.classList.remove('hidden');
+        commitBar.classList.remove('hidden');
+
+        const tallyEl = document.getElementById('bulk-tally-summary');
+        tallyEl.innerHTML = `
+          <span>Ready (${totalTargets}):</span>
+          <span class="badge-pill badge-rose">1 Unknown: ${tallies[1]}</span>
+          <span class="badge-pill badge-amber">2 Shaky: ${tallies[2]}</span>
+          <span class="badge-pill badge-emerald">3 Know: ${tallies[3]}</span>
+          <span class="badge-pill badge-sky">4 Mastered: ${tallies[4]}</span>
+        `;
+
+        document.getElementById('btn-bulk-seed').textContent = `Seed FSRS (${totalTargets} Word${totalTargets === 1 ? '' : 's'})`;
+        document.getElementById('btn-bulk-seed-practice').textContent = `Seed & Practice →`;
+      }
+
+      function commitBulkTriageSeed(goToPracticeAfter) {
+        const targets = getBulkTargetEntries();
+        if (targets.length === 0) {
+          showToast('No words in current filter to seed.');
+          return;
+        }
+
+        const now = Date.now();
+        let dueCount = 0;
+        let gradCount = 0;
+
+        targets.forEach(({ wordKey, st }) => {
+          const tier = getDraftTierForBulkWord(wordKey, st);
+          store.wordStats[wordKey] = createSeededTriageStat(st, tier, now);
+          if (tier <= 2) dueCount++;
+          else gradCount++;
+        });
+
+        ui.bulkOverrides.clear();
+        ui.triageDirty = true;
+        saveState();
+        renderHeader();
+
+        showToast(`Seeded ${targets.length} words (${dueCount} due now, ${gradCount} graduated).`);
+
+        if (goToPracticeAfter) {
+          store.fsrsQueueEnabled = true;
+          saveState();
+          switchTab('practice');
+          startNewRound();
+        } else {
+          renderTriageTab(true);
+        }
+      }
+
+      function rebuildBlindQueue() {
+        const cats = getTriageScopedCategories();
+        const items = [];
+        cats.forEach(cat => {
+          cat.words.forEach(rawWord => {
+            const wordKey = makeWordKey(cat.deckId, cat.catName, rawWord);
+            const st = store.wordStats[wordKey] || createEmptyWordStat();
+            if (ui.triageFilter === 'unseen' && st.fsrsState !== 'new') return;
+            items.push({
+              deckId: cat.deckId,
+              deckName: cat.deckName,
+              catKey: cat.catKey,
+              catName: cat.catName,
+              rawWord,
+              wordKey
+            });
+          });
+        });
+        ui.blindQueue = shuffleArray(items);
+        ui.blindHistory = [];
+        ui.blindPeeked = false;
+        ui.blindSessionCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      }
+
+      function renderBlindTriageView() {
+        const emptyEl = document.getElementById('blind-empty');
+        const cardArea = document.getElementById('blind-card-area');
+        const undoBtn = document.getElementById('btn-blind-undo');
+
+        const doneCount = ui.blindHistory.length;
+        const leftCount = ui.blindQueue.length;
+        const totalSession = doneCount + leftCount;
+
+        undoBtn.disabled = doneCount === 0;
+        undoBtn.style.opacity = doneCount === 0 ? '0.45' : '1';
+
+        if (leftCount === 0) {
+          emptyEl.classList.remove('hidden');
+          cardArea.classList.add('hidden');
+          const c = ui.blindSessionCounts;
+          const summaryEl = document.getElementById('blind-session-summary');
+          if (doneCount > 0) {
+            summaryEl.textContent = `Rated ${doneCount} word${doneCount === 1 ? '' : 's'} this sprint — ${c[1]} Unknown · ${c[2]} Shaky · ${c[3]} Know · ${c[4]} Mastered.`;
+          } else {
+            summaryEl.textContent = 'No unseen words remain in your selected category scope.';
+          }
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        cardArea.classList.remove('hidden');
+
+        const pct = totalSession > 0 ? Math.round((doneCount / totalSession) * 100) : 0;
+        document.getElementById('blind-progress-label').textContent = `${doneCount} rated · ${leftCount} remaining`;
+        document.getElementById('blind-pct-label').textContent = `${pct}%`;
+        document.getElementById('blind-progress-fill').style.width = `${pct}%`;
+
+        const current = ui.blindQueue[0];
+        const parsed = parseWordItem(current.rawWord);
+
+        document.getElementById('blind-word-title').textContent = parsed.display;
+        document.getElementById('blind-antonym-badge').classList.toggle('hidden', !parsed.isAntonym);
+
+        const deckBadge = document.getElementById('blind-deck-badge');
+        if (ui.blindPeeked && getActiveDecks().length > 1) {
+          deckBadge.textContent = current.deckName;
+          deckBadge.classList.remove('hidden');
+        } else {
+          deckBadge.classList.add('hidden');
+        }
+
+        const peekBtn = document.getElementById('btn-blind-peek');
+        const revealEl = document.getElementById('blind-cat-reveal');
+        if (ui.blindPeeked) {
+          peekBtn.classList.add('hidden');
+          revealEl.textContent = parsed.isAntonym
+            ? `Antonym (X) in: ${current.catName}`
+            : `Category: ${current.catName}`;
+          revealEl.classList.remove('hidden');
+        } else {
+          peekBtn.classList.remove('hidden');
+          revealEl.classList.add('hidden');
+        }
+      }
+
+      function rateCurrentBlindWord(tier) {
+        if (!ui.blindQueue.length) return;
+        const entry = ui.blindQueue.shift();
+        const hadExisting = Object.prototype.hasOwnProperty.call(store.wordStats, entry.wordKey);
+        const prevSnapshot = hadExisting ? Object.assign({}, store.wordStats[entry.wordKey]) : null;
+
+        const now = Date.now();
+        store.wordStats[entry.wordKey] = createSeededTriageStat(prevSnapshot, tier, now);
+
+        ui.blindHistory.push({ entry, prevSnapshot, tier });
+        ui.blindSessionCounts[tier] = (ui.blindSessionCounts[tier] || 0) + 1;
+        ui.blindPeeked = false;
+        ui.triageDirty = true;
+
+        saveState();
+        renderHeader();
+        renderTriageScopeSummary();
+        renderBlindTriageView();
+      }
+
+      function undoLastBlindWord() {
+        if (!ui.blindHistory.length) return;
+        const last = ui.blindHistory.pop();
+        if (last.prevSnapshot) {
+          store.wordStats[last.entry.wordKey] = last.prevSnapshot;
+        } else {
+          delete store.wordStats[last.entry.wordKey];
+        }
+        if (ui.blindSessionCounts[last.tier] > 0) {
+          ui.blindSessionCounts[last.tier]--;
+        }
+        ui.blindQueue.unshift(last.entry);
+        ui.blindPeeked = false;
+        ui.triageDirty = true;
+
+        saveState();
+        renderHeader();
+        renderTriageScopeSummary();
+        renderBlindTriageView();
+      }
+
+      function skipCurrentBlindWord() {
+        if (ui.blindQueue.length <= 1) return;
+        const first = ui.blindQueue.shift();
+        ui.blindQueue.push(first);
+        ui.blindPeeked = false;
+        renderBlindTriageView();
+      }
+
+      function renderTriageTab(resetQueueIfNeeded) {
+        populateTriageScopeDropdown();
+        document.getElementById('triage-filter-select').value = ui.triageFilter;
+
+        const isBulk = ui.triageMode === 'bulk';
+        document.getElementById('btn-triage-mode-bulk').classList.toggle('active', isBulk);
+        document.getElementById('btn-triage-mode-blind').classList.toggle('active', !isBulk);
+        document.getElementById('triage-bulk-view').classList.toggle('hidden', !isBulk);
+        document.getElementById('triage-blind-view').classList.toggle('hidden', isBulk);
+
+        renderTriageScopeSummary();
+
+        if (isBulk) {
+          renderBulkTriageView();
+        } else {
+          if (resetQueueIfNeeded) {
+            rebuildBlindQueue();
+          }
+          renderBlindTriageView();
+        }
+      }
+
+      // =======================================================================
+      // 9. WORD TRACKER TAB (WITH LIVE FSRS-6 METRICS & INLINE 1-4 PILLS)
       // =======================================================================
       function renderTrackerTab() {
         const now = Date.now();
@@ -3442,7 +4594,8 @@
           rows.sort((a, b) => {
             const dA = a.st.fsrsState === 'new' ? Infinity : (a.st.due || Infinity);
             const dB = b.st.fsrsState === 'new' ? Infinity : (b.st.due || Infinity);
-            return dA - dB;
+            if (dA !== dB) return dA - dB;
+            return (a.st.stability || 0) - (b.st.stability || 0);
           });
         } else if (sortBy === 'retrievability') {
           rows.sort((a, b) => {
@@ -3462,6 +4615,11 @@
         document.getElementById('stat-avg-r').textContent =
           seenRCount > 0 ? `${Math.round((seenRSum / seenRCount) * 100)}%` : '—';
 
+        const triageBtn = document.getElementById('btn-tracker-triage');
+        if (triageBtn) {
+          triageBtn.textContent = unseen > 0 ? `Pre-Rate Unseen (${unseen}) →` : 'Pre-Rate / Triage →';
+        }
+
         const tbody = document.getElementById('tracker-tbody');
         const emptyEl = document.getElementById('tracker-empty');
         tbody.innerHTML = '';
@@ -3471,6 +4629,13 @@
           return;
         }
         emptyEl.classList.add('hidden');
+
+        const tierTooltips = {
+          1: '1 · Unknown — Seed as Step 0 learning (S 0.21d, due now)',
+          2: '2 · Shaky — Seed as Step 1 learning (S 1.29d, due now)',
+          3: '3 · Know — Seed as graduated Review (S 3.0d, due in ~3d)',
+          4: '4 · Mastered — Seed as graduated Review (S 8.3d, due in ~8.3d)'
+        };
 
         rows.forEach(({ cat, rawWord, key, st, isDue, liveR }) => {
           const parsed = parseWordItem(rawWord);
@@ -3506,7 +4671,7 @@
 
           const dueText = formatDueRelative(st, now);
           const dueStyle = isDue ? 'color:var(--primary); font-weight:700;' : 'color:var(--text-muted);';
-          const nextLabel = st.status === 'recalled' ? 'Mark Missed' : 'Mark Recalled';
+          const effectiveTier = inferEffectiveTier(st);
 
           tr.innerHTML = `
             <td style="font-weight:700;">
@@ -3529,49 +4694,27 @@
               <span style="color:var(--rose); font-weight:700;">✗ ${st.missed}</span>
             </td>
             <td style="text-align:right;">
-              <button type="button" class="btn btn-secondary btn-sm">${nextLabel}</button>
+              <div class="tracker-rate-group"></div>
             </td>
           `;
 
-          tr.querySelector('button').addEventListener('click', () => {
-            const clickNow = Date.now();
-            const cur = store.wordStats[key] || createEmptyWordStat();
-            if (cur.status === 'recalled') {
-              // Mark Missed & schedule immediately due
-              const updated = computeNextWordStat(cur, 'again', clickNow, cur.lastWasPrompt);
-              updated.due = clickNow;
-              store.wordStats[key] = updated;
-            } else {
-              // Mark Recalled & seed/advance with >= 1d review stability
-              if (cur.fsrsState === 'new' || cur.stability <= 0) {
-                store.wordStats[key] = {
-                  recalled: (cur.recalled || 0) + 1,
-                  missed: cur.missed || 0,
-                  status: 'recalled',
-                  fsrsState: 'review',
-                  step: 0,
-                  stability: 1.0,
-                  difficulty: fsrsInitDifficulty(3),
-                  due: clickNow + DAY_MS,
-                  lastReview: clickNow,
-                  reps: (cur.reps || 0) + 1,
-                  lapses: cur.lapses || 0,
-                  lastWasPrompt: Boolean(cur.lastWasPrompt)
-                };
-              } else {
-                const updated = computeNextWordStat(cur, 'good', clickNow, cur.lastWasPrompt);
-                if (updated.fsrsState !== 'review') {
-                  updated.fsrsState = 'review';
-                  updated.step = 0;
-                  updated.stability = Math.max(1.0, updated.stability);
-                  updated.due = clickNow + Math.round(fsrsNextIntervalDays(updated.stability) * DAY_MS);
-                }
-                store.wordStats[key] = updated;
-              }
-            }
-            saveState();
-            renderHeader();
-            renderTrackerTab();
+          const rateGroup = tr.querySelector('.tracker-rate-group');
+          [1, 2, 3, 4].forEach(tier => {
+            const pBtn = document.createElement('button');
+            pBtn.type = 'button';
+            pBtn.className = 'rate-pill-btn' + (effectiveTier === tier ? ` active-${tier}` : '');
+            pBtn.textContent = String(tier);
+            pBtn.title = tierTooltips[tier];
+            pBtn.addEventListener('click', () => {
+              const clickNow = Date.now();
+              const cur = store.wordStats[key] || createEmptyWordStat();
+              store.wordStats[key] = createSeededTriageStat(cur, tier, clickNow);
+              ui.triageDirty = true;
+              saveState();
+              renderHeader();
+              renderTrackerTab();
+            });
+            rateGroup.appendChild(pBtn);
           });
 
           tbody.appendChild(tr);
@@ -3579,7 +4722,7 @@
       }
 
       // =======================================================================
-      // 9. JSON LISTS TAB (MULTI-SELECT, INLINE RENAME, ADD, REMOVE)
+      // 10. JSON LISTS TAB (MULTI-SELECT, INLINE RENAME, ADD, PRE-RATE, REMOVE)
       // =======================================================================
       function parseIncomingJson(rawText, overrideName) {
         let parsed;
@@ -3636,6 +4779,17 @@
         };
       }
 
+      function countUnseenInDeck(deck) {
+        let unseen = 0;
+        Object.keys(deck.categories).forEach(catName => {
+          deck.categories[catName].forEach(w => {
+            const st = store.wordStats[makeWordKey(deck.id, catName, w)];
+            if (!st || st.fsrsState === 'new') unseen++;
+          });
+        });
+        return unseen;
+      }
+
       function renderListsTab() {
         const grid = document.getElementById('decks-grid');
         if (!grid) return;
@@ -3652,6 +4806,7 @@
           const isDeleting = ui.deletingDeckId === deck.id;
           const catCount = Object.keys(deck.categories).length;
           const wordCount = Object.values(deck.categories).reduce((s, a) => s + a.length, 0);
+          const unseenCount = countUnseenInDeck(deck);
 
           const card = document.createElement('div');
           card.className = 'deck-card' + (isActive ? ' active' : '');
@@ -3726,9 +4881,12 @@
             info.appendChild(btnRow);
             setTimeout(() => { input.focus(); input.select(); }, 10);
           } else {
+            const unseenHtml = unseenCount > 0
+              ? ` · <span style="color:var(--amber); font-weight:700;">${unseenCount} unseen</span>`
+              : ` · <span style="color:var(--emerald); font-weight:700;">All rated</span>`;
             info.innerHTML = `
               <div style="font-weight:800; font-size:15px; word-break:break-word;">${escapeHtml(deck.name)}</div>
-              <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${catCount} categories · ${wordCount} words</div>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${catCount} categories · ${wordCount} words${unseenHtml}</div>
             `;
           }
 
@@ -3769,6 +4927,22 @@
             actions.appendChild(yesBtn);
             actions.appendChild(noBtn);
           } else {
+            const triageDeckBtn = document.createElement('button');
+            triageDeckBtn.type = 'button';
+            triageDeckBtn.className = unseenCount > 0 ? 'btn btn-amber btn-sm' : 'btn btn-secondary btn-sm';
+            triageDeckBtn.textContent = unseenCount > 0 ? `Pre-Rate (${unseenCount})` : 'Re-Triage';
+            triageDeckBtn.addEventListener('click', () => {
+              if (!store.activeDeckIds.includes(deck.id)) {
+                store.activeDeckIds.push(deck.id);
+              }
+              store.selectedCatKeys = Object.keys(deck.categories).map(c => makeCatKey(deck.id, c));
+              saveState();
+              ui.triageMode = 'bulk';
+              ui.triageScope = '__selected__';
+              ui.triageFilter = unseenCount > 0 ? 'unseen' : 'all';
+              switchTab('triage');
+            });
+
             const renameBtn = document.createElement('button');
             renameBtn.type = 'button';
             renameBtn.className = 'btn btn-secondary btn-sm';
@@ -3795,6 +4969,7 @@
               });
             }
 
+            actions.appendChild(triageDeckBtn);
             actions.appendChild(renameBtn);
             actions.appendChild(removeBtn);
           }
@@ -3808,13 +4983,14 @@
         ensureValidSelectedCats();
         renderHeader();
         renderCategoryDrawer();
+        if (ui.activeTab === 'triage') renderTriageTab(true);
         if (ui.activeTab === 'tracker') renderTrackerTab();
         if (ui.activeTab === 'lists') renderListsTab();
         if (restartRound) startNewRound();
       }
 
       // =======================================================================
-      // 10. EVENT WIRING & SYNCHRONOUS BOOT
+      // 11. EVENT WIRING & SYNCHRONOUS BOOT
       // =======================================================================
       function bindEvents() {
         document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -3842,6 +5018,7 @@
           commitPendingRound();
           store.activeDeckIds = store.decks.map(d => d.id);
           store.selectedCatKeys = getActivePool().map(p => p.catKey);
+          ui.bannerDismissed = false;
           saveState();
           renderAll(true);
         });
@@ -3852,12 +5029,20 @@
           switchTab('lists');
         });
 
+        // Practice Cold-Start Triage Callout actions
+        document.getElementById('btn-banner-bulk').addEventListener('click', () => openTriageWithMode('bulk'));
+        document.getElementById('btn-banner-blind').addEventListener('click', () => openTriageWithMode('blind'));
+        document.getElementById('btn-banner-dismiss').addEventListener('click', () => {
+          ui.bannerDismissed = true;
+          renderHeader();
+        });
+
         // Mode selector
-        document.querySelectorAll('.seg-btn').forEach(btn => {
+        document.querySelectorAll('.seg-btn[data-mode]').forEach(btn => {
           btn.addEventListener('click', () => {
             commitPendingRound();
             ui.mode = btn.dataset.mode;
-            document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+            document.querySelectorAll('.seg-btn[data-mode]').forEach(b => b.classList.toggle('active', b === btn));
             startNewRound();
           });
         });
@@ -3873,7 +5058,7 @@
         // Timer selector
         document.getElementById('timer-select').addEventListener('change', e => {
           ui.timerSec = Number(e.target.value) || 0;
-          if (ui.phase === 'recall') startTimer();
+          if (ui.phase === 'recall' && ui.activeTab === 'practice') startTimer();
         });
 
         // Category drawer toggle & quick filters
@@ -3984,8 +5169,138 @@
           }
         });
 
-        // Global keyboard shortcuts
+        // Triage Tab Controls (Option A & Option B)
+        document.getElementById('btn-triage-mode-bulk').addEventListener('click', () => {
+          ui.triageMode = 'bulk';
+          renderTriageTab(false);
+        });
+
+        document.getElementById('btn-triage-mode-blind').addEventListener('click', () => {
+          ui.triageMode = 'blind';
+          renderTriageTab(true);
+        });
+
+        document.getElementById('triage-scope-select').addEventListener('change', e => {
+          ui.triageScope = e.target.value;
+          ui.bulkOverrides.clear();
+          renderTriageTab(true);
+        });
+
+        document.getElementById('triage-filter-select').addEventListener('change', e => {
+          ui.triageFilter = e.target.value;
+          ui.bulkOverrides.clear();
+          renderTriageTab(true);
+        });
+
+        document.querySelectorAll('#bulk-baseline-group .baseline-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.bulkBaseline = Number(btn.dataset.tier) || 3;
+            renderBulkTriageView();
+          });
+        });
+
+        document.getElementById('btn-bulk-reset-taps').addEventListener('click', () => {
+          ui.bulkOverrides.clear();
+          renderBulkTriageView();
+          showToast('Manual taps reset to baseline.');
+        });
+
+        document.getElementById('btn-bulk-show-all').addEventListener('click', () => {
+          ui.triageFilter = 'all';
+          ui.bulkOverrides.clear();
+          renderTriageTab(false);
+        });
+
+        document.getElementById('btn-bulk-go-practice').addEventListener('click', () => {
+          switchTab('practice');
+          startNewRound();
+        });
+
+        document.getElementById('btn-bulk-seed').addEventListener('click', () => commitBulkTriageSeed(false));
+        document.getElementById('btn-bulk-seed-practice').addEventListener('click', () => commitBulkTriageSeed(true));
+
+        document.getElementById('btn-blind-peek').addEventListener('click', e => {
+          ui.blindPeeked = true;
+          e.currentTarget.blur();
+          renderBlindTriageView();
+        });
+
+        document.querySelectorAll('[data-blind-tier]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            const tier = Number(btn.dataset.blindTier);
+            e.currentTarget.blur();
+            rateCurrentBlindWord(tier);
+          });
+        });
+
+        document.getElementById('btn-blind-undo').addEventListener('click', e => {
+          e.currentTarget.blur();
+          undoLastBlindWord();
+        });
+
+        document.getElementById('btn-blind-skip').addEventListener('click', e => {
+          e.currentTarget.blur();
+          skipCurrentBlindWord();
+        });
+
+        document.getElementById('btn-blind-reshuffle').addEventListener('click', e => {
+          e.currentTarget.blur();
+          ui.blindQueue = shuffleArray(ui.blindQueue);
+          ui.blindPeeked = false;
+          renderBlindTriageView();
+          showToast('Blind queue reshuffled.');
+        });
+
+        document.getElementById('btn-blind-go-practice').addEventListener('click', () => {
+          switchTab('practice');
+          startNewRound();
+        });
+
+        document.getElementById('btn-blind-retriage-all').addEventListener('click', () => {
+          ui.triageFilter = 'all';
+          renderTriageTab(true);
+        });
+
+        // Global keyboard shortcuts (Practice & Blind 1-4 Rapid-Fire)
         document.addEventListener('keydown', e => {
+          const active = document.activeElement;
+          const tag = active ? active.tagName : '';
+          const inFormField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+          if (ui.activeTab === 'triage' && ui.triageMode === 'blind') {
+            if (inFormField || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') {
+              if (ui.blindQueue.length > 0) {
+                e.preventDefault();
+                rateCurrentBlindWord(Number(e.key));
+              }
+              return;
+            }
+            if (e.key === ' ' || e.key.toLowerCase() === 'p') {
+              if (ui.blindQueue.length > 0) {
+                e.preventDefault();
+                ui.blindPeeked = !ui.blindPeeked;
+                renderBlindTriageView();
+              }
+              return;
+            }
+            if (e.key.toLowerCase() === 'z' || e.key === 'Backspace') {
+              if (ui.blindHistory.length > 0) {
+                e.preventDefault();
+                undoLastBlindWord();
+              }
+              return;
+            }
+            if (e.key.toLowerCase() === 's' || e.key === 'ArrowRight') {
+              if (ui.blindQueue.length > 1) {
+                e.preventDefault();
+                skipCurrentBlindWord();
+              }
+              return;
+            }
+            return;
+          }
+
           if (ui.activeTab !== 'practice') return;
           if (e.altKey && e.key.toLowerCase() === 'h' && ui.phase === 'recall') {
             e.preventDefault();
@@ -3993,9 +5308,7 @@
             return;
           }
           if ((e.key === 'Enter' || e.key === ' ') && ui.phase === 'complete') {
-            const active = document.activeElement;
-            const tag = active ? active.tagName : '';
-            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (inFormField) return;
             if (active && active.classList && active.classList.contains('grade-chip-btn')) return;
             e.preventDefault();
             startNewRound();
@@ -4007,6 +5320,10 @@
         document.getElementById('tracker-status').addEventListener('change', renderTrackerTab);
         document.getElementById('tracker-category').addEventListener('change', renderTrackerTab);
         document.getElementById('tracker-sort').addEventListener('change', renderTrackerTab);
+
+        document.getElementById('btn-tracker-triage').addEventListener('click', () => {
+          openTriageWithMode('bulk', '__all__');
+        });
 
         document.getElementById('btn-drill-due').addEventListener('click', () => {
           const now = Date.now();
@@ -4061,6 +5378,8 @@
             const deckId = k.split('::')[0];
             if (activeSet.has(deckId)) delete store.wordStats[k];
           });
+          ui.bannerDismissed = false;
+          ui.triageDirty = true;
           saveState();
           resetBox.classList.add('hidden');
           resetBtn.classList.remove('hidden');
@@ -4075,6 +5394,7 @@
             store.decks.unshift(createDefaultDeck());
             store.activeDeckIds.push(DEFAULT_DECK_ID);
             store.selectedCatKeys = getActivePool().map(p => p.catKey);
+            ui.bannerDismissed = false;
             saveState();
             renderAll(true);
             showToast('Default GRE list restored.');
@@ -4166,14 +5486,15 @@
           errBox.classList.add('hidden');
           store.decks.push(res.deck);
           store.activeDeckIds.push(res.deck.id);
-          store.selectedCatKeys = getActivePool().map(p => p.catKey);
+          store.selectedCatKeys = Object.keys(res.deck.categories).map(c => makeCatKey(res.deck.id, c));
+          ui.bannerDismissed = false;
           saveState();
 
           jsonTextarea.value = '';
           document.getElementById('new-list-name').value = '';
           validateLive();
           renderAll(true);
-          showToast(`Added "${res.deck.name}" (${res.wordCount} words).`);
+          showToast(`Added "${res.deck.name}" (${res.wordCount} words) — click Pre-Rate to seed FSRS.`);
         });
       }
 
